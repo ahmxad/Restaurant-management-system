@@ -22,7 +22,7 @@ class FaqSeeder extends Seeder
             'Do you have vegetarian dishes?' => 'Yes. Use the diet filter on the menu page to see every vegetarian and vegan dish.',
             'How do I check for allergens?' => 'Every dish page lists the allergens recorded for it. Our kitchen handles gluten, dairy and nuts, so tell the team about an allergy before you order.',
             'Why are some dishes marked "Not served right now"?' => 'A few dishes are cooked for part of the day only. The dish page shows the days and hours when they are served.',
-            'Can I order online?' => 'Not yet. Online ordering is still being built. Until then the menu is for browsing.',
+            'Can I order online?' => 'Yes, for delivery, pickup or your table. You pay in cash. This is a demonstration, so no food is cooked or delivered.',
         ];
 
         foreach (array_keys($faqs) as $position => $question) {

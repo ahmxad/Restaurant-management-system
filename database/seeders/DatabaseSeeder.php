@@ -21,6 +21,8 @@ class DatabaseSeeder extends Seeder
             OpeningHoursSeeder::class,
             MenuSeeder::class,
             FaqSeeder::class,
+            DeliveryZoneSeeder::class,
+            DiningTableSeeder::class,
         ]);
 
         // The factory password is public knowledge, so these accounts must stay local.

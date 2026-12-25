@@ -21,8 +21,8 @@ class RestaurantSettingsSeeder extends Seeder
             'phone' => '+92 300 0000000',
             'email' => 'hello@angaar.example',
             'dine_in_note' => 'Walk in at any time during opening hours. The grill is in the room, so ask for a seat beside it.',
-            'pickup_note' => 'Order at the counter and wait by the coals. Most dishes take 20 to 40 minutes.',
-            'delivery_note' => 'Delivery is planned for Clifton and nearby areas. It is not available yet.',
+            'pickup_note' => 'Order online or at the counter, then collect it beside the coals. Most dishes take 20 to 40 minutes.',
+            'delivery_note' => 'We deliver to Clifton, Defence and Saddar. The fee and the smallest order depend on the area.',
         ]);
     }
 }
