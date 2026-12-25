@@ -8,18 +8,29 @@ A restaurant operating platform with a public ordering website, built as a modul
 
 ## Status
 
-Phases 0 to 6 are complete. The application has a brand identity, a public website with a searchable menu, dish pages and opening hours, staff sign-in with two-factor authentication and passkeys, and staff screens for the menu, photos, opening hours, closures, questions and restaurant details. Guests can order for delivery, pickup or their table and pay in cash, then follow the order through a private link. Owners and managers move orders through each step, cancel them with a reason and print them. The kitchen has a live board with timers, filters and an optional sound. The POS and other operations are planned and **not built yet**. See [PLAN.md](PLAN.md) for progress.
+All planned phases are built. See [PLAN.md](PLAN.md) for the notes of each phase and [Known limitations](#known-limitations) for what the application does not do.
 
-## Planned features
+## Features
 
-- Public website, menu, cart and guest checkout for delivery, pickup and dine-in
-- Order management with secure public tracking
-- Point of sale
-- Tables, reservations and table QR codes
-- Delivery dispatch
-- Inventory, recipes, suppliers and purchasing
-- Staff roles, customers, coupons and loyalty
-- Expenses, cash sessions and reports
+**For guests**
+
+- Website with a searchable menu, dish pages, opening hours, gallery and questions
+- Ordering for delivery, pickup or a table, with extras, times and coupon codes
+- A private link that shows how far the order is
+- Table booking, and a printed code on each table that opens the menu for that table
+
+**For staff**
+
+- Point of sale with discounts, coupons, loyalty points, split payments and receipts
+- Live kitchen board with timers, filters and a sound
+- Orders with payments, refunds, corrections and a history of who did what
+- Floor overview, reservations and table codes
+- Dispatch, delivery areas and a phone screen for riders
+- Ingredients, recipes, a stock ledger, suppliers and purchase orders
+- Customers, coupons and loyalty points
+- Staff accounts with seven roles, and attendance
+- Till sessions, expenses, and nine reports with CSV export
+- Editing of the menu, photos, hours, closures, questions and restaurant details
 
 ## Screenshots
 
@@ -125,7 +136,7 @@ composer dev
 
 This starts the development processes, including the web server, queue worker, Reverb and Vite. Open <http://localhost:8000>. Use `localhost`, not `127.0.0.1`, because passkeys are tied to the configured address.
 
-Reverb listens on port 8080. In production, keep `php artisan reverb:start` and `php artisan queue:work` running with a process manager, and set `REVERB_HOST`, `REVERB_PORT` and `REVERB_SCHEME` to the public address.
+Reverb listens on port 8080. In production, keep `php artisan reverb:start` and `php artisan queue:work` running with a process manager, and set `REVERB_HOST`, `REVERB_PORT` and `REVERB_SCHEME` to the public address. Loyalty points expire through the scheduler, so add a cron line that runs `php artisan schedule:run` every minute.
 
 ### Demo accounts
 
@@ -133,10 +144,13 @@ Seeding creates one account per role, all with the password `password`. They are
 
 | Account | Access today |
 | --- | --- |
-| `owner@angaar.example` | All staff screens |
-| `manager@angaar.example` | All except restaurant details |
+| `owner@angaar.example` | Everything except the rider's own list |
+| `manager@angaar.example` | Everything except staff accounts, restaurant details and the rider's own list |
+| `cashier@angaar.example` | Point of sale, till, orders and payments |
 | `kitchen@angaar.example` | Kitchen board |
-| `cashier@`, `front_desk@`, `delivery@` and `inventory@angaar.example` | Dashboard only, until their phases are built |
+| `front_desk@angaar.example` | Tables and reservations |
+| `delivery@angaar.example` | Own deliveries |
+| `inventory@angaar.example` | Ingredients, recipes, suppliers and purchases |
 
 Public registration is closed. Mail is written to `storage/logs/laravel.log`, including the email verification link.
 
@@ -164,6 +178,18 @@ php artisan boost:install --guidelines --skills --mcp --no-interaction
 
 Tests use the separate `angaar_test` database and rebuild its tables.
 
+## Known limitations
+
+- Payment is by cash or a separate card machine. There is no online payment.
+- No tax is worked out, and reports are not accounts.
+- Guests get no email or message. Staff confirm a booking by phone.
+- A phone number is not verified, so loyalty points can only be used by staff.
+- A reservation takes one table; a larger party has to call.
+- Extras have no recipe, so they do not lower stock.
+- Attendance is only a start and an end. There is no shift planning, and a forgotten end cannot be corrected on screen.
+- The tracking page does not refresh by itself.
+- One restaurant only.
+
 ## Security notes
 
 - Never commit `.env` or `.env.testing`.
@@ -179,7 +205,7 @@ Tests use the separate `angaar_test` database and rebuild its tables.
 
 ## Future improvements
 
-Possible work after the planned phases: online payment gateways, SMS or WhatsApp notifications, live delivery tracking and multiple branches.
+Possible work: online payment gateways, SMS or WhatsApp notifications, live delivery tracking and multiple branches.
 
 ## License
 

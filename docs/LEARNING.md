@@ -219,3 +219,39 @@ A Livewire method listens with `#[On('echo-private:orders,OrdersChanged')]`. The
 ## Polling
 
 `wire:poll.15s` calls the component every 15 seconds, like a Turbo Frame that a Stimulus timer reloads. `keep-alive` keeps the pace when the tab is in the background.
+
+## Policies
+
+A gate answers "may this role do it?". A policy answers "may this person do it to this record?", like Pundit. `OrderPolicy::deliver($user, $order)` is found by the model's name and called with `$this->authorize('deliver', $order)`.
+
+## Shared and exclusive locks
+
+`sharedLock()` is `SELECT ... FOR SHARE`, in Rails `lock('FOR SHARE')`. Many payments can hold it together, but closing the till with `lockForUpdate()` waits for all of them. That is a reader and writer lock in the database.
+
+## Exclusion constraints
+
+A unique index compares for equality. PostgreSQL's exclusion constraint compares with any operator, here "overlaps". It refuses two reservations of one table at the same time, whatever the PHP code does. Laravel has no helper for it, so the migration runs plain SQL with `DB::statement()`, like `execute` in a Rails migration.
+
+## Many-to-many with extra columns
+
+`belongsToMany(...)->withPivot('quantity')` is `has_many :through` without a join model. The extra column is at `$ingredient->pivot->quantity`, and `sync([...])` makes the join rows match an array.
+
+## createOrFirst
+
+`Customer::createOrFirst(['phone_key' => ...], [...])` is `create_or_find_by`. It inserts first and reads after a unique violation, so two orders at once cannot make two customers.
+
+## Middleware
+
+`SignOutInactiveUsers` wraps every web request, like a `before_action` in `ApplicationController` or a Rack middleware. It is added in `bootstrap/app.php`.
+
+## The scheduler
+
+`Schedule::command('loyalty:expire')->daily()` in `routes/console.php` replaces the `whenever` gem. The server needs one cron line that runs `php artisan schedule:run` every minute. During development, use `php artisan schedule:work`.
+
+## Reports with the query builder
+
+`toBase()` turns an Eloquent query into a plain one that returns simple objects, like `pluck` or `connection.select_all`. Totals are worked out in SQL. Values always go in as `?` bindings, and Larastan refuses SQL text that was put together from variables.
+
+## Streamed downloads
+
+`response()->streamDownload(...)` sends the CSV while it is written, like `send_data` with an enumerator.
