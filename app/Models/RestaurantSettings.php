@@ -19,14 +19,33 @@ use Illuminate\Support\Carbon;
  * @property string|null $city
  * @property string|null $phone
  * @property string|null $email
+ * @property string $currency
+ * @property string $currency_symbol
+ * @property int $currency_decimals
+ * @property string $timezone
+ * @property string|null $dine_in_note
+ * @property string|null $pickup_note
+ * @property string|null $delivery_note
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'tagline', 'description', 'address_line', 'city', 'phone', 'email'])]
+#[Fillable([
+    'name', 'tagline', 'description', 'address_line', 'city', 'phone', 'email',
+    'currency', 'currency_symbol', 'currency_decimals', 'timezone',
+    'dine_in_note', 'pickup_note', 'delivery_note',
+])]
 class RestaurantSettings extends Model
 {
     /** @use HasFactory<RestaurantSettingsFactory> */
     use HasFactory;
+
+    /** Mirrors the database defaults, because the fallback is never saved. */
+    protected $attributes = [
+        'currency' => 'PKR',
+        'currency_symbol' => 'Rs',
+        'currency_decimals' => 2,
+        'timezone' => 'Asia/Karachi',
+    ];
 
     /**
      * Get the saved settings, or an unsaved fallback when none exist yet.
@@ -50,5 +69,19 @@ class RestaurantSettings extends Model
     public function phoneUri(): string
     {
         return 'tel:'.preg_replace('/[^\d+]/', '', (string) $this->phone);
+    }
+
+    /**
+     * Format an amount in the smallest currency unit, using integer arithmetic only.
+     */
+    public function formatMoney(int $amount): string
+    {
+        $unit = 10 ** $this->currency_decimals;
+        $fraction = abs($amount) % $unit;
+
+        return ($amount < 0 ? '-' : '')
+            .$this->currency_symbol.' '
+            .number_format(intdiv(abs($amount), $unit))
+            .($fraction > 0 ? '.'.str_pad((string) $fraction, $this->currency_decimals, '0', STR_PAD_LEFT) : '');
     }
 }

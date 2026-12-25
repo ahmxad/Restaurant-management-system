@@ -44,3 +44,15 @@ test('the seeder creates its test account only in the local environment', functi
 test('the phone link keeps only dialable characters', function () {
     expect((new RestaurantSettings(['phone' => '+92 (300) 000-0000']))->phoneUri())->toBe('tel:+923000000000');
 });
+
+test('money is formatted from the smallest unit with the configured currency', function (int $amount, int $decimals, string $expected) {
+    $settings = RestaurantSettings::factory()->make(['currency_symbol' => 'Rs', 'currency_decimals' => $decimals]);
+
+    expect($settings->formatMoney($amount))->toBe($expected);
+})->with([
+    'whole amount' => [125000, 2, 'Rs 1,250'],
+    'with a fraction' => [125005, 2, 'Rs 1,250.05'],
+    'no decimals' => [1250, 0, 'Rs 1,250'],
+    'negative' => [-50, 2, '-Rs 0.50'],
+    'zero' => [0, 2, 'Rs 0'],
+]);
