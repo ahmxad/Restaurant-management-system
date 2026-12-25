@@ -4,7 +4,7 @@ One phase at a time. A phase is ticked only when its acceptance criteria are met
 
 **Checks for every phase:** `composer test` (Pint, Larastan, Pest on PostgreSQL), `npm run build`, and a manual pass over the affected screens on phone and desktop widths.
 
-**Docs for every phase:** this file, `docs/ARCHITECTURE.md` for anything structural, `docs/LEARNING.md` for each new Laravel concept, and `README.md` when setup or features change.
+**Docs for every phase:** this file, `docs/ARCHITECTURE.md` for anything structural, `docs/LEARNING.md` for each new Laravel concept, and `docs/SETUP.md` when setup or features change.
 
 ## Sequencing decisions
 
