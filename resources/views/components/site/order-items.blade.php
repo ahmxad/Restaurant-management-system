@@ -15,5 +15,5 @@
             </li>
         @endforeach
     </ul>
-    <x-site.totals :subtotal="$order->subtotal" :fee="$order->type === App\Enums\OrderType::Delivery ? $order->delivery_fee : null" :total="$order->total" class="mt-5" />
+    <x-site.totals :subtotal="$order->subtotal" :fee="$order->type === App\Enums\OrderType::Delivery ? $order->delivery_fee : null" :discounts="$order->discounts" :total="$order->total" class="mt-5" />
 </div>

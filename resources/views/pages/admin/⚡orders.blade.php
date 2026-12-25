@@ -52,6 +52,7 @@ new #[Title('Orders')] class extends Component {
             ->when($this->status === 'open', fn ($query) => $query->whereNotIn('status', OrderStatus::finals()))
             ->when(OrderStatus::tryFrom($this->status), fn ($query, OrderStatus $status) => $query->where('status', $status))
             ->when(OrderType::tryFrom($this->type), fn ($query, OrderType $type) => $query->where('type', $type))
+            ->with('payments')
             ->orderByDesc('id')
             ->paginate(25);
     }
@@ -108,7 +109,12 @@ new #[Title('Orders')] class extends Component {
                         <flux:table.cell>{{ $order->scheduled_for ? $restaurant->formatDateTime($order->scheduled_for) : 'Now' }}</flux:table.cell>
                         <flux:table.cell>{{ $order->customer_name }}</flux:table.cell>
                         <flux:table.cell>{{ $restaurant->formatDateTime($order->created_at) }}</flux:table.cell>
-                        <flux:table.cell align="end">{{ $restaurant->formatMoney($order->total) }}</flux:table.cell>
+                        <flux:table.cell align="end">
+                            {{ $restaurant->formatMoney($order->total) }}
+                            @if ($order->due() > 0)
+                                <flux:badge size="sm" class="ms-1">Unpaid</flux:badge>
+                            @endif
+                        </flux:table.cell>
                     </flux:table.row>
                 @endforeach
             </flux:table.rows>

@@ -38,15 +38,33 @@
                 @if ($order->delivery_address)
                     <div class="flex justify-between gap-4"><dt>Delivery</dt><dd class="tabular-nums">{{ $restaurant->formatMoney($order->delivery_fee) }}</dd></div>
                 @endif
+                @foreach ($order->discounts as $discount)
+                    <div class="flex justify-between gap-4"><dt>{{ $discount->publicLabel() }}</dt><dd class="tabular-nums">{{ $restaurant->formatMoney(-$discount->amount) }}</dd></div>
+                @endforeach
                 <div class="flex justify-between gap-4 text-xl font-bold"><dt>Total</dt><dd class="tabular-nums">{{ $restaurant->formatMoney($order->total) }}</dd></div>
+                @foreach ($order->payments as $payment)
+                    <div class="flex justify-between gap-4"><dt>{{ $payment->kind === App\Enums\PaymentKind::Refund ? 'Refund' : 'Paid' }}, {{ Str::lower($payment->tender->label()) }}</dt><dd class="tabular-nums">{{ $restaurant->formatMoney($payment->signedAmount()) }}</dd></div>
+                    @if ($payment->received > $payment->amount)
+                        <div class="flex justify-between gap-4"><dt>Received</dt><dd class="tabular-nums">{{ $restaurant->formatMoney($payment->received) }}</dd></div>
+                        <div class="flex justify-between gap-4"><dt>Change</dt><dd class="tabular-nums">{{ $restaurant->formatMoney($payment->received - $payment->amount) }}</dd></div>
+                    @endif
+                @endforeach
+                @if ($order->due() > 0)
+                    <div class="flex justify-between gap-4 font-bold"><dt>To pay</dt><dd class="tabular-nums">{{ $restaurant->formatMoney($order->due()) }}</dd></div>
+                @endif
             </dl>
-            <p>{{ $order->payment_method->label() }}</p>
+            @if ($order->payments->isEmpty())
+                <p>{{ $order->payment_method->label() }}</p>
+            @endif
 
             <div class="mt-4 break-words">
                 @if ($order->note)
                     <p class="font-semibold">Note: {{ $order->note }}</p>
                 @endif
-                <p>{{ $order->customer_name }}, {{ $order->customer_phone }}</p>
+                <p>{{ implode(', ', array_filter([$order->customer_name, $order->customer_phone])) }}</p>
+                @if ($order->placed_by_name)
+                    <p>Served by {{ $order->placed_by_name }}</p>
+                @endif
                 @if ($order->delivery_address)
                     <p>{{ $order->delivery_address }}, {{ $order->delivery_zone_name }}</p>
                 @endif

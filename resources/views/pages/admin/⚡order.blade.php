@@ -1,12 +1,16 @@
 <?php
 
 use App\Actions\ChangeOrderStatus;
+use App\Actions\RecordPayment;
 use App\Concerns\NormalizesInput;
 use App\Enums\OrderStatus;
+use App\Enums\Tender;
 use App\Models\Order;
+use App\Models\RestaurantSettings;
 use App\Models\User;
 use Flux\Flux;
 use Illuminate\Container\Attributes\CurrentUser;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -21,9 +25,18 @@ new class extends Component {
 
     public string $reason = '';
 
+    public string $tender = 'cash';
+
+    public string $amount = '';
+
     public function boot(): void
     {
         $this->authorize('manage-orders');
+    }
+
+    public function mount(RestaurantSettings $settings): void
+    {
+        $this->amount = $settings->moneyInput($this->order->due());
     }
 
     /**
@@ -34,6 +47,10 @@ new class extends Component {
         $this->resetErrorBag();
         $target = OrderStatus::tryFrom($status) ?? abort(404);
 
+        if ($target === OrderStatus::Cancelled) {
+            $this->authorize('approve-exceptions');
+        }
+
         $this->order = $changeStatus->handle($this->order, $target, $user);
 
         Flux::toast(variant: 'success', text: "Order {$this->order->number()}: {$target->label()}.");
@@ -41,6 +58,7 @@ new class extends Component {
 
     public function askCancel(): void
     {
+        $this->authorize('approve-exceptions');
         $this->resetErrorBag();
         $this->reason = '';
         $this->showCancel = true;
@@ -48,6 +66,7 @@ new class extends Component {
 
     public function cancel(ChangeOrderStatus $changeStatus, #[CurrentUser] User $user): void
     {
+        $this->authorize('approve-exceptions');
         $data = $this->validate(
             ['reason' => ['required', 'string', 'max:250']],
             ['reason.required' => 'Enter why the order is cancelled.'],
@@ -59,9 +78,23 @@ new class extends Component {
         Flux::toast(variant: 'success', text: "Order {$this->order->number()} is cancelled.");
     }
 
+    public function pay(RecordPayment $recordPayment, RestaurantSettings $settings, #[CurrentUser] User $user): void
+    {
+        $data = $this->validate([
+            'tender' => ['required', Rule::enum(Tender::class)],
+            'amount' => ['required', 'regex:'.$settings->pricePattern()],
+        ], ['amount.regex' => 'Enter an amount such as 1250.']);
+
+        $payment = $recordPayment->handle($this->order, Tender::from($data['tender']), $settings->parseMoney($data['amount']), $user);
+        $this->amount = $settings->moneyInput($this->order->load('payments')->due());
+
+        Flux::toast(variant: 'success', text: "{$settings->formatMoney($payment->amount)} received.");
+    }
+
     public function rendering(View $view): void
     {
-        $this->order->load(['items.addOns', 'statusChanges']);
+        $this->order->load(['items.addOns', 'statusChanges', 'discounts', 'payments']);
+
         $view->title("Order {$this->order->number()}");
     }
 }; ?>
@@ -100,6 +133,9 @@ new class extends Component {
                     @if ($order->delivery_address)
                         <div class="flex justify-between gap-6"><dt>Delivery</dt><dd class="tabular-nums">{{ $restaurant->formatMoney($order->delivery_fee) }}</dd></div>
                     @endif
+                    @foreach ($order->discounts as $discount)
+                        <div class="flex justify-between gap-6"><dt>{{ $discount->kind->label() }}: {{ $discount->label }}{{ $discount->user_name ? ' ('.$discount->user_name.')' : '' }}</dt><dd class="tabular-nums">{{ $restaurant->formatMoney(-$discount->amount) }}</dd></div>
+                    @endforeach
                     <div class="flex justify-between gap-6 text-lg font-semibold"><dt>Total</dt><dd class="tabular-nums">{{ $restaurant->formatMoney($order->total) }}</dd></div>
                 </dl>
             </flux:card>
@@ -109,7 +145,7 @@ new class extends Component {
                 <ol class="mt-4 grid gap-4 text-zinc-800 dark:text-white">
                     <li>
                         <p class="font-medium">{{ OrderStatus::Placed->label() }}</p>
-                        <flux:text class="text-base">{{ $restaurant->formatDateTime($order->created_at) }}, by the guest on the website</flux:text>
+                        <flux:text class="text-base">{{ $restaurant->formatDateTime($order->created_at) }}, {{ $order->placed_by_name ? 'by '.$order->placed_by_name.', '.Str::lower($order->channel->label()) : 'by the guest on the website' }}</flux:text>
                     </li>
                     @foreach ($order->statusChanges as $change)
                         <li>
@@ -132,8 +168,37 @@ new class extends Component {
                 @if ($forward)
                     <div class="mt-5 grid gap-3">
                         <flux:button variant="primary" wire:click="moveTo('{{ $forward->value }}')">Mark as {{ Str::lower($forward->label()) }}</flux:button>
-                        <flux:button variant="ghost" wire:click="askCancel">Cancel order</flux:button>
+                        @can('approve-exceptions')
+                            <flux:button variant="ghost" wire:click="askCancel">Cancel order</flux:button>
+                        @endcan
                     </div>
+                @endif
+            </flux:card>
+
+            <flux:card>
+                <flux:heading size="lg" level="2">Payment</flux:heading>
+                <ul class="mt-3 grid gap-3 text-zinc-800 dark:text-white">
+                    @foreach ($order->payments as $payment)
+                        <li>
+                            <p class="flex justify-between gap-4 font-medium"><span>{{ $payment->kind->label() }}, {{ Str::lower($payment->tender->label()) }}</span><span class="tabular-nums">{{ $restaurant->formatMoney($payment->signedAmount()) }}</span></p>
+                            <flux:text>{{ $restaurant->formatDateTime($payment->created_at) }}, by {{ $payment->user_name }}{{ $payment->reason ? '. Reason: '.$payment->reason : '' }}</flux:text>
+                        </li>
+                    @endforeach
+                </ul>
+                @if ($order->due() > 0)
+                    <p class="mt-3 text-lg font-semibold text-zinc-800 dark:text-white">To pay: {{ $restaurant->formatMoney($order->due()) }}</p>
+                    <form wire:submit="pay" class="mt-4 grid gap-4">
+                        <flux:radio.group wire:model="tender" label="Paid with">
+                            @foreach (Tender::cases() as $option)
+                                <flux:radio value="{{ $option->value }}" label="{{ $option->label() }}" />
+                            @endforeach
+                        </flux:radio.group>
+                        <flux:input wire:model="amount" label="Amount ({{ $restaurant->currency_symbol }})" inputmode="decimal" autocomplete="off" required />
+                        <flux:error name="payment" />
+                        <flux:button type="submit">Record payment</flux:button>
+                    </form>
+                @else
+                    <flux:text class="mt-3 text-base">{{ $order->status === OrderStatus::Cancelled ? 'Nothing to pay, because the order is cancelled.' : 'Paid in full.' }}</flux:text>
                 @endif
             </flux:card>
 
@@ -154,10 +219,12 @@ new class extends Component {
                             <dd class="break-words">{{ $detail }}</dd>
                         </div>
                     @endforeach
+                    @if ($order->customer_phone)
                     <div>
                         <dt class="text-sm text-zinc-500 dark:text-zinc-400">Phone</dt>
                         <dd><flux:link href="tel:{{ preg_replace('/[^\d+]/', '', $order->customer_phone) }}">{{ $order->customer_phone }}</flux:link></dd>
                     </div>
+                    @endif
                 </dl>
             </flux:card>
         </div>

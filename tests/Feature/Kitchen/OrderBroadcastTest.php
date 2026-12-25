@@ -32,7 +32,7 @@ function useReverb(): void
     require base_path('routes/channels.php');
 }
 
-test('only kitchen roles can subscribe to the orders channel', function (?Role $role, bool $isAllowed) {
+test('only roles that work with orders can subscribe to the orders channel', function (?Role $role, bool $isAllowed) {
     useReverb();
 
     $this->actingAs(User::factory()->create(['role' => $role]))
@@ -40,7 +40,7 @@ test('only kitchen roles can subscribe to the orders channel', function (?Role $
         ->assertStatus($isAllowed ? 200 : 403);
 })->with([
     [Role::Owner, true], [Role::Manager, true], [Role::Kitchen, true],
-    [Role::Cashier, false], [Role::FrontDesk, false], [Role::Delivery, false], [Role::Inventory, false], [null, false],
+    [Role::Cashier, true], [Role::FrontDesk, false], [Role::Delivery, false], [Role::Inventory, false], [null, false],
 ]);
 
 test('guests and unverified accounts cannot subscribe', function () {

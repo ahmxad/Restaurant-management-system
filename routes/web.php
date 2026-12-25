@@ -50,6 +50,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
         Route::get('orders/{order}/print', PrintOrderController::class)->whereNumber('order')->name('orders.print');
     });
 
+    Route::livewire('pos', 'pages::admin.pos')->middleware('can:use-pos')->name('pos');
     Route::livewire('kitchen', 'pages::admin.kitchen')->middleware('can:work-kitchen')->name('kitchen');
     Route::livewire('settings', 'pages::admin.settings')->middleware('can:manage-settings')->name('settings');
 });

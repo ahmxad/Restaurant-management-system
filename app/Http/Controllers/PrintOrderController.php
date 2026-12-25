@@ -9,6 +9,6 @@ class PrintOrderController extends Controller
 {
     public function __invoke(Order $order): View
     {
-        return view('pages.print-order', ['order' => $order->load('items.addOns')]);
+        return view('pages.print-order', ['order' => $order->load(['items.addOns', 'discounts', 'payments'])]);
     }
 }

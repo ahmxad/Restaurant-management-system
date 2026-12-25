@@ -15,7 +15,15 @@ class Cart
 
     private const int MAX_LINES = 30;
 
-    public function __construct(private readonly OrderPricing $pricing, private readonly OpeningSchedule $schedule) {}
+    /**
+     * @param  string  $name  The session key. The POS has its own cart, so staff can also browse the website.
+     */
+    public function __construct(
+        private readonly OrderPricing $pricing,
+        private readonly OpeningSchedule $schedule,
+        private readonly string $name = 'cart',
+        private readonly int $maxQuantity = self::MAX_QUANTITY,
+    ) {}
 
     /**
      * Add a dish. The same size with the same extras joins the line that is already there.
@@ -36,7 +44,7 @@ class Cart
 
         $problem = match (true) {
             $line === null => 'This size is no longer on the menu.',
-            $quantity > self::MAX_QUANTITY => 'You can order up to '.self::MAX_QUANTITY.' of the same dish online. Call us for more.',
+            $quantity > $this->maxQuantity => 'You can order up to '.$this->maxQuantity.' of the same dish online. Call us for more.',
             count($selections) > self::MAX_LINES => 'Your order is full. Call us for a larger one.',
             default => $line->problem($this->schedule->now()),
         };
@@ -45,7 +53,7 @@ class Cart
             throw ValidationException::withMessages(['cart' => $problem]);
         }
 
-        session(['cart.lines' => $selections]);
+        session(["{$this->name}.lines" => $selections]);
         // Made now and not at checkout, where two tabs opened at once could each make their own.
         $this->key();
     }
@@ -61,13 +69,13 @@ class Cart
             return;
         }
 
-        $selections[$id]['quantity'] = min($quantity, self::MAX_QUANTITY);
+        $selections[$id]['quantity'] = min($quantity, $this->maxQuantity);
 
         if ($quantity < 1) {
             unset($selections[$id]);
         }
 
-        session(['cart.lines' => $selections]);
+        session(["{$this->name}.lines" => $selections]);
     }
 
     /**
@@ -81,7 +89,7 @@ class Cart
         $lines = $this->pricing->lines($selections);
 
         if ($lines->count() < count($selections)) {
-            session(['cart.lines' => array_intersect_key($selections, $lines->all())]);
+            session(["{$this->name}.lines" => array_intersect_key($selections, $lines->all())]);
         }
 
         return $lines;
@@ -92,7 +100,7 @@ class Cart
      */
     public function selections(): array
     {
-        return session('cart.lines', []);
+        return session("{$this->name}.lines", []);
     }
 
     /**
@@ -108,18 +116,18 @@ class Cart
      */
     public function key(): string
     {
-        return session('cart.key') ?? $this->renewKey();
+        return session("{$this->name}.key") ?? $this->renewKey();
     }
 
     public function renewKey(): string
     {
-        session(['cart.key' => $key = (string) Str::uuid()]);
+        session(["{$this->name}.key" => $key = (string) Str::uuid()]);
 
         return $key;
     }
 
     public function clear(): void
     {
-        session()->forget('cart');
+        session()->forget($this->name);
     }
 }

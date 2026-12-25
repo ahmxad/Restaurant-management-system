@@ -3,4 +3,4 @@
 use App\Models\User;
 use Illuminate\Support\Facades\Broadcast;
 
-Broadcast::channel('orders', fn (User $user): bool => $user->can('work-kitchen'));
+Broadcast::channel('orders', fn (User $user): bool => $user->canAny(['work-kitchen', 'manage-orders']));

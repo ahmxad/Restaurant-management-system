@@ -38,7 +38,9 @@
                 <h2 id="summary" class="font-display text-display-sm">{{ $order->type->label() }}</h2>
                 <p class="mt-3 text-lg">{{ $order->scheduled_for ? $restaurant->formatDateTime($order->scheduled_for) : 'As soon as possible' }}</p>
                 <p class="text-lg">{{ $order->delivery_zone_name ?? $order->dining_table_name }}</p>
+                @if ($order->customer_phone)
                 <p class="text-ash-on-parchment">Phone number ending in {{ $order->phoneEnding() }}</p>
+                @endif
                 <x-site.order-items :$order class="mt-5" />
             </section>
         </div>

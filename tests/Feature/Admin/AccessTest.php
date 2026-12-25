@@ -6,7 +6,7 @@ use App\Models\Order;
 use App\Models\User;
 use Livewire\Livewire;
 
-$contentScreens = ['categories', 'dishes', 'dishes.create', 'extras', 'hours', 'closures', 'questions', 'orders'];
+$contentScreens = ['categories', 'dishes', 'dishes.create', 'extras', 'hours', 'closures', 'questions'];
 
 test('guests are sent to the login page', function (string $screen) {
     $this->get(route("admin.{$screen}"))->assertRedirect(route('login'));
@@ -35,17 +35,33 @@ test('other accounts are refused by the page and by the component', function (?R
 
     $this->get(route('admin.dishes.edit', MenuItem::factory()->create()))->assertForbidden();
 
+    foreach (['categories', 'dishes', 'dish-form', 'extras', 'hours', 'closures', 'questions', 'settings'] as $component) {
+        Livewire::test("pages::admin.{$component}")->assertForbidden();
+    }
+
+    $this->get(route('dashboard'))->assertOk()->assertDontSee(route('admin.dishes'));
+})->with([null, Role::Kitchen, Role::Cashier, Role::FrontDesk, Role::Delivery, Role::Inventory]);
+
+test('owner, manager and cashier open orders', function (Role $role) {
+    $this->actingAs(User::factory()->create(['role' => $role]));
+
+    $this->get(route('admin.orders'))->assertOk();
+    $this->get(route('admin.orders.show', Order::factory()->create()))->assertOk();
+})->with([Role::Owner, Role::Manager, Role::Cashier]);
+
+test('other accounts cannot open orders', function (?Role $role) {
+    $this->actingAs(User::factory()->create(['role' => $role]));
     $order = Order::factory()->create();
+
+    $this->get(route('admin.orders'))->assertForbidden();
     $this->get(route('admin.orders.show', $order))->assertForbidden();
     $this->get(route('admin.orders.print', $order))->assertForbidden();
     Livewire::test('pages::admin.order', ['order' => $order])->assertForbidden();
 
-    foreach (['categories', 'dishes', 'dish-form', 'extras', 'hours', 'closures', 'questions', 'orders', 'settings'] as $component) {
-        Livewire::test("pages::admin.{$component}")->assertForbidden();
-    }
+    Livewire::test('pages::admin.orders')->assertForbidden();
 
-    $this->get(route('dashboard'))->assertOk()->assertDontSee(route('admin.dishes'))->assertDontSee(route('admin.orders'));
-})->with([null, Role::Kitchen, Role::Cashier, Role::FrontDesk, Role::Delivery, Role::Inventory]);
+    $this->get(route('dashboard'))->assertOk()->assertDontSee(route('admin.orders'));
+})->with([null, Role::Kitchen, Role::FrontDesk, Role::Delivery, Role::Inventory]);
 
 test('an account that loses its role cannot finish an action on an open page', function () {
     $user = User::factory()->create(['role' => Role::Manager]);

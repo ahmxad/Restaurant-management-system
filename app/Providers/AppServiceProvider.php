@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Cart;
 use App\Services\OpeningSchedule;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -47,16 +48,27 @@ class AppServiceProvider extends ServiceProvider
     private function configureGates(): void
     {
         // The menu, opening hours, closures and questions.
-        Gate::define('manage-content', fn (User $user): bool => in_array($user->role, [Role::Owner, Role::Manager], true));
+        Gate::define('manage-content', $this->allow(Role::Owner, Role::Manager));
 
         // Every order, with its guest's contact details.
-        Gate::define('manage-orders', fn (User $user): bool => in_array($user->role, [Role::Owner, Role::Manager], true));
+        Gate::define('manage-orders', $this->allow(Role::Owner, Role::Manager, Role::Cashier));
+
+        // The point of sale.
+        Gate::define('use-pos', $this->allow(Role::Owner, Role::Manager, Role::Cashier));
+
+        // What costs the restaurant money: discounts, cancellations and refunds.
+        Gate::define('approve-exceptions', $this->allow(Role::Owner, Role::Manager));
 
         // The kitchen board, which shows no contact details.
-        Gate::define('work-kitchen', fn (User $user): bool => in_array($user->role, [Role::Owner, Role::Manager, Role::Kitchen], true));
+        Gate::define('work-kitchen', $this->allow(Role::Owner, Role::Manager, Role::Kitchen));
 
         // Restaurant identity, currency and timezone.
-        Gate::define('manage-settings', fn (User $user): bool => $user->role === Role::Owner);
+        Gate::define('manage-settings', $this->allow(Role::Owner));
+    }
+
+    private function allow(Role ...$roles): Closure
+    {
+        return fn (User $user): bool => in_array($user->role, $roles, true);
     }
 
     /**

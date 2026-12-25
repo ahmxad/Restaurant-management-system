@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\OrderChannel;
 use App\Enums\OrderStatus;
 use App\Enums\OrderType;
 use App\Enums\PaymentMethod;
@@ -25,7 +26,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property OrderType $type
  * @property PaymentMethod $payment_method
  * @property string $customer_name
- * @property string $customer_phone
+ * @property string|null $customer_phone Only a guest at the counter may leave it out
+ * @property OrderChannel $channel
+ * @property int|null $placed_by_id Staff who entered the order
+ * @property string|null $placed_by_name
  * @property int|null $delivery_zone_id
  * @property string|null $delivery_zone_name
  * @property string|null $delivery_address
@@ -35,15 +39,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $note
  * @property int $subtotal
  * @property int $delivery_fee
+ * @property int $discount The sum of the discounts
  * @property int $total
  * @property CarbonImmutable $created_at
  * @property-read Collection<int, OrderItem> $items
  * @property-read Collection<int, OrderStatusChange> $statusChanges
+ * @property-read Collection<int, OrderDiscount> $discounts
+ * @property-read Collection<int, Payment> $payments
  */
 #[Fillable([
     'token_hash', 'type', 'payment_method', 'customer_name', 'customer_phone',
     'delivery_zone_id', 'delivery_zone_name', 'delivery_address', 'dining_table_id', 'dining_table_name',
-    'scheduled_for', 'note', 'subtotal', 'delivery_fee', 'total',
+    'scheduled_for', 'note', 'subtotal', 'delivery_fee', 'discount', 'total',
+    'channel', 'placed_by_id', 'placed_by_name',
 ])]
 class Order extends Model
 {
@@ -52,8 +60,8 @@ class Order extends Model
 
     private const int NUMBER_OFFSET = 1000;
 
-    /** Mirrors the database default for a new order. */
-    protected $attributes = ['status' => OrderStatus::Placed->value];
+    /** Mirrors the database defaults for a new order. */
+    protected $attributes = ['status' => OrderStatus::Placed->value, 'channel' => OrderChannel::Website->value, 'delivery_fee' => 0, 'discount' => 0];
 
     /**
      * @return HasMany<OrderItem, $this>
@@ -69,6 +77,38 @@ class Order extends Model
     public function statusChanges(): HasMany
     {
         return $this->hasMany(OrderStatusChange::class)->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<OrderDiscount, $this>
+     */
+    public function discounts(): HasMany
+    {
+        return $this->hasMany(OrderDiscount::class)->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<Payment, $this>
+     */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->orderBy('id');
+    }
+
+    /**
+     * Get the money kept for this order: payments less refunds.
+     */
+    public function paid(): int
+    {
+        return (int) $this->loadMissing('payments')->payments->sum(fn (Payment $payment) => $payment->signedAmount());
+    }
+
+    /**
+     * Get what the guest still has to pay. A cancelled order is owed nothing.
+     */
+    public function due(): int
+    {
+        return $this->status === OrderStatus::Cancelled ? 0 : max(0, $this->total - $this->paid());
     }
 
     /**
@@ -120,7 +160,7 @@ class Order extends Model
      */
     public function phoneEnding(): string
     {
-        return substr((string) preg_replace('/\D/', '', $this->customer_phone), -3);
+        return substr((string) preg_replace('/\D/', '', (string) $this->customer_phone), -3);
     }
 
     /**
@@ -165,6 +205,7 @@ class Order extends Model
     {
         return [
             'status' => OrderStatus::class,
+            'channel' => OrderChannel::class,
             'type' => OrderType::class,
             'payment_method' => PaymentMethod::class,
             'scheduled_for' => 'immutable_datetime',

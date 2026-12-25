@@ -139,17 +139,19 @@ The original brief has a few forward dependencies. They are resolved like this:
 
 **Tests:** channel authorization, broadcast payloads, kitchen permissions, board filters, transitions from the board.
 
-## [ ] Phase 7 — POS and counter operations
+## [x] Phase 7 — POS and counter operations
 
 **Scope:** fast staff order entry.
 
 **Deliverables:** POS screen for walk-in, takeaway, phone and dine-in orders; quick customer entry; authorized discounts; payment recording; printable receipts; order history.
 
 **Acceptance criteria**
-- [ ] Cashiers can create and complete an order with minimal navigation
-- [ ] Pricing uses the same server-side rules as checkout
-- [ ] Receipts show historical order data
-- [ ] Unauthorized access and discounts are blocked
+- [x] Cashiers can create and complete an order with minimal navigation
+- [x] Pricing uses the same server-side rules as checkout
+- [x] Receipts show historical order data
+- [x] Unauthorized access and discounts are blocked
+
+**Notes:** a takeaway is a pickup order from the counter. Discounts, cancellations and refunds need a manager or the owner. Payments are cash or the shop's own card machine, which is recorded but not connected. Staff may sell outside opening hours, but sold-out dishes and serving times still apply. The receipt and the kitchen print are the same page.
 
 **Tests:** cashier access, order creation by type, payment recording, receipt data, discount authorization.
 
