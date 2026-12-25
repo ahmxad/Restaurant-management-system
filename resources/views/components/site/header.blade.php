@@ -6,7 +6,11 @@
 
         <nav aria-label="Main" class="hidden items-center gap-9 md:flex">
             @foreach ($links as $label => $url)
-                <a href="{{ $url }}" class="link-draw py-2 text-lg font-medium">{{ $label }}</a>
+                <a
+                    href="{{ $url }}"
+                    @if (str_starts_with(url()->current(), $url)) aria-current="page" @endif
+                    class="link-draw py-2 text-lg font-medium aria-[current]:text-saffron-400"
+                >{{ $label }}</a>
             @endforeach
         </nav>
 
@@ -43,11 +47,12 @@
             </button>
         </div>
 
-        <nav aria-label="Phone menu" class="mt-10 grid gap-2">
+        <nav aria-label="Phone menu" class="mt-6 grid gap-1">
             @foreach ($links as $label => $url)
                 <a
                     href="{{ $url }}"
-                    class="py-3 font-display text-6xl leading-none hover:text-saffron-400"
+                    @if (str_starts_with(url()->current(), $url)) aria-current="page" @endif
+                    class="py-3 font-display text-5xl leading-none hover:text-saffron-400 aria-[current]:text-saffron-400"
                     x-on:click="$root.close()"
                 >{{ $label }}</a>
             @endforeach

@@ -1,0 +1,24 @@
+@inject('restaurant', 'App\Models\RestaurantSettings')
+
+<x-layouts::public title="Privacy" description="What this demonstration website stores and why.">
+    <x-site.page-header title="Privacy" />
+
+    <x-site.prose>
+        <h2>About this page</h2>
+        <p>{{ $restaurant->name }} is a fictional restaurant and this website is a portfolio demonstration. This page describes what the software stores today. It is not legal advice, and a real restaurant would need its own reviewed policy.</p>
+
+        <h2>If you only browse</h2>
+        <p>The website stores a session record with your IP address, your browser's name and the time of your last visit. It sets one cookie to keep that session and one to protect forms. There is no advertising, no analytics and no tracking by other companies. Fonts and photographs are served from this website.</p>
+
+        <h2>If you create an account</h2>
+        <ul>
+            <li>Your name and email address.</li>
+            <li>Your password, stored only as a one-way hash.</li>
+            <li>Your two-factor and passkey details, if you turn those on.</li>
+        </ul>
+        <p>You can change your details or delete your account from the profile settings page.</p>
+
+        <h2>What is not collected</h2>
+        <p>The website takes no orders or payments, and it never asks for card details. Please do not enter real personal information into a demonstration.</p>
+    </x-site.prose>
+</x-layouts::public>

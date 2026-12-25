@@ -8,6 +8,13 @@
 @if (filled($description ?? null))
     <meta name="description" content="{{ $description }}">
 @endif
+@isset($social)
+    <link rel="canonical" href="{{ $social['url'] }}">
+    @foreach (array_filter($social) as $property => $content)
+        <meta property="og:{{ $property }}" content="{{ $content }}">
+    @endforeach
+    <meta name="twitter:card" content="summary_large_image">
+@endisset
 <meta name="theme-color" content="#15100c">
 
 <link rel="icon" href="/favicon.ico" sizes="any">
