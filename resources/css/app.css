@@ -8,32 +8,118 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Brand tokens. Coal and parchment are the grounds, saffron is the action colour,
+ * chilli is reserved for focus and rare emphasis.
+ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Anek Latin', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Rakkas', 'Anek Latin', ui-serif, serif;
 
-    --color-zinc-50: #fafafa;
-    --color-zinc-100: #f5f5f5;
-    --color-zinc-200: #e5e5e5;
-    --color-zinc-300: #d4d4d4;
-    --color-zinc-400: #a3a3a3;
-    --color-zinc-500: #737373;
-    --color-zinc-600: #525252;
-    --color-zinc-700: #404040;
-    --color-zinc-800: #262626;
-    --color-zinc-900: #171717;
-    --color-zinc-950: #0a0a0a;
+    --color-coal-700: #453729;
+    --color-coal-800: #2d231a;
+    --color-coal-900: #1f1812;
+    --color-coal-950: #15100c;
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
-    --color-accent-foreground: var(--color-white);
+    --color-parchment-50: #fbf6ec;
+    --color-parchment-100: #f4ead9;
+    --color-parchment-200: #e6d7be;
+    --color-parchment-300: #cdb99a;
+
+    --color-saffron-300: #f5c366;
+    --color-saffron-400: #eba52f;
+    --color-saffron-500: #d98c16;
+    --color-saffron-800: #7d4a05;
+
+    --color-chilli-500: #cf3a20;
+    --color-chilli-700: #96240f;
+
+    /* Muted text, one tone per ground. */
+    --color-ash-on-coal: #bfae97;
+    --color-ash-on-parchment: #6a5745;
+
+    /* Fluid display sizes. */
+    --text-display-sm: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+    --text-display-sm--line-height: 1;
+    --text-display-md: clamp(2.5rem, 1.7rem + 3.4vw, 4.75rem);
+    --text-display-md--line-height: 0.95;
+    --text-display-lg: clamp(3.25rem, 1.4rem + 8vw, 9.25rem);
+    --text-display-lg--line-height: 0.86;
+
+    /* Nearly square corners, shared with every Flux component. */
+    --radius-sm: 2px;
+    --radius-md: 2px;
+    --radius-lg: 3px;
+    --radius-xl: 4px;
+    --radius-2xl: 6px;
+
+    --shadow-lifted: 0 18px 40px -18px rgb(21 16 12 / 0.45);
+
+    --ease-settle: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    /* Flux draws its neutrals from zinc, so zinc carries the warm brand greys. */
+    --color-zinc-50: #faf7f2;
+    --color-zinc-100: #f3eee5;
+    --color-zinc-200: #e5dccd;
+    --color-zinc-300: #d0c3af;
+    --color-zinc-400: #a99a86;
+    --color-zinc-500: #7c6c5a;
+    --color-zinc-600: #5c4e40;
+    --color-zinc-700: #40352a;
+    --color-zinc-800: #2a211a;
+    --color-zinc-900: #1c1611;
+    --color-zinc-950: #15100c;
+
+    /* Status shades Flux uses for text and danger buttons, tuned to pass AA on parchment. */
+    --color-red-400: #f28a75;
+    --color-red-500: #c4301a;
+    --color-red-600: #a82713;
+    --color-red-700: #8c1f0d;
+    --color-amber-700: #8a4200;
+
+    --color-accent: var(--color-saffron-400);
+    --color-accent-content: var(--color-saffron-800);
+    --color-accent-foreground: var(--color-coal-950);
 }
 
 @layer theme {
-    .dark {
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
+    :root {
+        --focus-color: var(--color-chilli-700);
     }
+
+    .dark {
+        --color-accent: var(--color-saffron-400);
+        --color-accent-content: var(--color-saffron-300);
+        --color-accent-foreground: var(--color-coal-950);
+        --focus-color: var(--color-saffron-300);
+    }
+}
+
+/* Grounds set the text and focus colours that are legible on them. */
+@utility ground-coal {
+    --focus-color: var(--color-saffron-300);
+    background-color: var(--color-coal-950);
+    color: var(--color-parchment-100);
+}
+
+@utility ground-parchment {
+    --focus-color: var(--color-chilli-700);
+    background-color: var(--color-parchment-100);
+    color: var(--color-coal-950);
+}
+
+@utility ground-saffron {
+    --focus-color: var(--color-coal-950);
+    background-color: var(--color-saffron-400);
+    color: var(--color-coal-950);
+}
+
+/* The page column: same side margins for every section. */
+@utility shell {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 90rem;
+    padding-inline: clamp(1.25rem, 4.5vw, 4rem);
 }
 
 @layer base {
@@ -43,7 +129,33 @@
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
+        border-color: var(--color-zinc-200, currentColor);
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--focus-color);
+        outline-offset: 3px;
+    }
+
+    ::selection {
+        background-color: var(--color-saffron-400);
+        color: var(--color-coal-950);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        html {
+            scroll-behavior: smooth;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
     }
 }
 
@@ -61,6 +173,65 @@ select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
 }
 
-/* \[:where(&)\]:size-4 {
-    @apply size-4;
-} */
+/* Flux's sidebar group heading is too faint on the light ground. */
+:root:not(.dark) [data-flux-sidebar-group] > div:first-child:not(:only-child) {
+    color: var(--color-zinc-500);
+}
+
+/* Links whose underline draws in from the left. */
+@utility link-draw {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+    transition: background-size 300ms var(--ease-settle);
+
+    &:hover,
+    &:focus-visible {
+        background-size: 100% 2px;
+    }
+}
+
+/* One entrance on page load, never on scroll. */
+@utility enter-rise {
+    animation: enter-rise 800ms var(--ease-settle) both;
+}
+
+@utility enter-reveal {
+    /* No forwards fill: a lingering clip-path leaves a hairline on fractional edges. */
+    animation: enter-reveal 1100ms var(--ease-settle) backwards;
+}
+
+@keyframes enter-rise {
+    from {
+        opacity: 0;
+        translate: 0 1.5rem;
+    }
+}
+
+@keyframes enter-reveal {
+    from {
+        clip-path: inset(100% 0 0 0);
+    }
+
+    to {
+        clip-path: inset(0);
+    }
+}
+
+.site-menu {
+    transition:
+        opacity 200ms ease,
+        display 200ms allow-discrete,
+        overlay 200ms allow-discrete;
+    opacity: 0;
+
+    &[open] {
+        opacity: 1;
+
+        @starting-style {
+            opacity: 0;
+        }
+    }
+}
+
+body:has(.site-menu[open]) {
+    overflow: hidden;
+}

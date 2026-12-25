@@ -13,8 +13,13 @@ export default defineConfig({
             ],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
+                bunny('Rakkas', {
+                    weights: [400],
+                    optimizedFallbacks: false,
+                }),
+                bunny('Anek Latin', {
+                    weights: [400, 500, 600, 700],
+                    optimizedFallbacks: false,
                 }),
             ],
         }),
