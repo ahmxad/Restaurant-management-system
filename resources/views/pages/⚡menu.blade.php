@@ -193,4 +193,8 @@ new class extends Component {
             </div>
         </div>
     </div>
+
+    @if (config('app.static_site'))
+        @vite('resources/js/static-menu.js')
+    @endif
 </div>

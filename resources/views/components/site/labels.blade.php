@@ -6,7 +6,7 @@
 
 {{-- Availability first, then diet and heat. --}}
 <ul {{ $attributes->class('flex flex-wrap items-center gap-x-4 gap-y-2 text-base') }}>
-    @if ($availability !== App\Enums\ItemAvailability::Available)
+    @if ($availability === App\Enums\ItemAvailability::SoldOut || ($availability !== App\Enums\ItemAvailability::Available && ! config('app.static_site')))
         <li class="rounded-lg bg-coal-950 px-2.5 py-0.5 font-semibold text-parchment-100">{{ $availability->label() }}</li>
     @endif
     @foreach ($item->dietary_labels as $label)

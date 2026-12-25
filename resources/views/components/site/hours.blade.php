@@ -1,13 +1,14 @@
 @inject('schedule', 'App\Services\OpeningSchedule')
 
 @php($closures = $schedule->upcomingClosures())
+@php($showToday = ! config('app.static_site'))
 
 {{-- Weekly hours and upcoming closures from the database. --}}
 <div {{ $attributes }}>
     <dl class="text-xl">
         @foreach ($schedule->week() as $day)
-            <div @class(['flex items-baseline justify-between gap-6 border-b border-current/20 py-3', 'font-bold' => $day['isToday']])>
-                <dt>{{ $day['day'] }}@if ($day['isToday'])<span class="font-normal">, today</span>@endif</dt>
+            <div @class(['flex items-baseline justify-between gap-6 border-b border-current/20 py-3', 'font-bold' => $showToday && $day['isToday']])>
+                <dt>{{ $day['day'] }}@if ($showToday && $day['isToday'])<span class="font-normal">, today</span>@endif</dt>
                 <dd class="text-end tabular-nums">{{ $day['hours'] ? implode(', ', $day['hours']) : 'Closed' }}</dd>
             </div>
         @endforeach

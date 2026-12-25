@@ -11,6 +11,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/echo.js',
                 'resources/js/passkeys.js',
+                'resources/js/static-menu.js',
             ],
             refresh: true,
             fonts: [

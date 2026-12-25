@@ -5,7 +5,7 @@
 @php
     $links = [
         'Menu' => route('menu'),
-        'Book a table' => route('reserve'),
+        ...(config('app.static_site') ? ['The project' => route('project')] : ['Book a table' => route('reserve')]),
         'About' => route('about'),
         'Gallery' => route('gallery'),
         'Contact' => route('contact'),
@@ -13,6 +13,7 @@
     $footerLinks = [
         ...$links,
         'Questions' => route('faq'),
+        'The project' => route('project'),
         'Privacy' => route('privacy'),
         'Terms' => route('terms'),
     ];
@@ -36,6 +37,12 @@
         <a href="#main" class="sr-only z-50 rounded-lg bg-saffron-400 px-5 py-3 font-semibold text-coal-950 focus:not-sr-only focus:fixed focus:start-4 focus:top-4">
             Skip to content
         </a>
+
+        @if (config('app.static_site'))
+            <p class="bg-saffron-400 px-5 py-2 text-center text-base text-coal-950">
+                This is a preview without a server, so ordering is switched off. <a href="{{ route('project') }}" class="font-semibold underline underline-offset-4">See the full project</a>
+            </p>
+        @endif
 
         <x-site.header :$links />
 

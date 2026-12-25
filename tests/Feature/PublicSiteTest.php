@@ -63,7 +63,7 @@ test('every internal link on the public site leads somewhere', function () {
             preg_match_all('/<a[^>]+href="([^"]+)"/', $pages[$page], $matches);
 
             foreach (array_unique($matches[1]) as $link) {
-                if (! str_starts_with($link, 'tel:') && ! str_starts_with($link, 'mailto:')) {
+                if (str_starts_with($link, '#') || str_starts_with($link, route('home'))) {
                     $queue->push(str_starts_with($link, '#') ? $page.$link : $link);
                 }
             }

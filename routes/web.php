@@ -26,6 +26,7 @@ Route::view('contact', 'pages.contact')->name('contact');
 Route::get('questions', [PageController::class, 'faq'])->name('faq');
 Route::view('privacy', 'pages.privacy')->name('privacy');
 Route::view('terms', 'pages.terms')->name('terms');
+Route::view('project', 'pages.project')->name('project');
 
 Route::get('design-system', function () {
     abort_if(app()->isProduction(), 404);

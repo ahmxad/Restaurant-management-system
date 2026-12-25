@@ -16,17 +16,19 @@
             @endforeach
         </nav>
 
-        <a
-            href="{{ route('cart') }}"
-            x-data="{ count: {{ $cart->count() }} }"
-            x-on:cart-updated.window="count = $event.detail.count"
-            x-bind:aria-label="'Your order, ' + count + (count === 1 ? ' dish' : ' dishes')"
-            aria-label="Your order"
-            class="relative ms-auto inline-flex size-12 items-center justify-center rounded-lg hover:bg-coal-800 md:ms-0"
-        >
-            <flux:icon.shopping-bag class="size-7" />
-            <span x-cloak x-show="count > 0" x-text="count" aria-hidden="true" class="absolute end-0 top-0 min-w-6 rounded-full bg-saffron-400 px-1.5 text-center text-sm leading-6 font-bold text-coal-950 tabular-nums"></span>
-        </a>
+        @unless (config('app.static_site'))
+            <a
+                href="{{ route('cart') }}"
+                x-data="{ count: {{ $cart->count() }} }"
+                x-on:cart-updated.window="count = $event.detail.count"
+                x-bind:aria-label="'Your order, ' + count + (count === 1 ? ' dish' : ' dishes')"
+                aria-label="Your order"
+                class="relative ms-auto inline-flex size-12 items-center justify-center rounded-lg hover:bg-coal-800 md:ms-0"
+            >
+                <flux:icon.shopping-bag class="size-7" />
+                <span x-cloak x-show="count > 0" x-text="count" aria-hidden="true" class="absolute end-0 top-0 min-w-6 rounded-full bg-saffron-400 px-1.5 text-center text-sm leading-6 font-bold text-coal-950 tabular-nums"></span>
+            </a>
+        @endunless
 
         <button
             type="button"

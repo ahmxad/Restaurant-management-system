@@ -94,7 +94,9 @@ new class extends Component {
             @foreach ($item->variants as $variant)
                 <label wire:key="variant-{{ $variant->id }}" class="{{ $row }}">
                     <span class="flex items-center gap-3">
-                        <input type="radio" wire:model.live="variantId" name="variant" value="{{ $variant->id }}" @disabled(! $variant->is_available) class="{{ $input }}">
+                        @unless (config('app.static_site'))
+                            <input type="radio" wire:model.live="variantId" name="variant" value="{{ $variant->id }}" @disabled(! $variant->is_available) class="{{ $input }}">
+                        @endunless
                         <span>
                             {{ $variant->name }}
                             @unless ($variant->is_available)<span class="ms-2 text-base font-semibold text-chilli-700">Sold out</span>@endunless
@@ -114,7 +116,9 @@ new class extends Component {
                 @foreach ($group->addOns as $addOn)
                     <label wire:key="add-on-{{ $addOn->id }}" class="{{ $row }}">
                         <span class="flex items-center gap-3">
-                            <input type="{{ $group->isSingleChoice() ? 'radio' : 'checkbox' }}" wire:model.live="choices.{{ $group->id }}" name="choices-{{ $group->id }}" value="{{ $addOn->id }}" @disabled(! $addOn->is_available) class="{{ $input }}">
+                            @unless (config('app.static_site'))
+                                <input type="{{ $group->isSingleChoice() ? 'radio' : 'checkbox' }}" wire:model.live="choices.{{ $group->id }}" name="choices-{{ $group->id }}" value="{{ $addOn->id }}" @disabled(! $addOn->is_available) class="{{ $input }}">
+                            @endunless
                             <span>
                                 {{ $addOn->name }}
                                 @unless ($addOn->is_available)<span class="ms-2 text-base font-semibold text-chilli-700">Sold out</span>@endunless
@@ -128,7 +132,10 @@ new class extends Component {
     @endforeach
 
     <section aria-label="Ordering" class="mt-10 rounded-lg bg-parchment-200 p-6">
-        @if ($soldOut)
+        @if (config('app.static_site'))
+            <p class="text-lg font-semibold">Ordering is switched off in this preview</p>
+            <p class="mt-1 text-lg">It needs the server. <a href="{{ route('project') }}" class="font-semibold underline underline-offset-4">See how an order works</a></p>
+        @elseif ($soldOut)
             <p class="text-lg font-semibold">{{ $availability->label() }}</p>
             <p class="mt-1 text-lg">This dish cannot be ordered until it is back.</p>
         @else
