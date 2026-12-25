@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\OrderType;
 use App\Enums\PaymentMethod;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -128,6 +129,33 @@ class Order extends Model
     public function number(): string
     {
         return (string) (self::NUMBER_OFFSET + $this->id);
+    }
+
+    /**
+     * Say how long the guest has waited, or how far the chosen time is, such as "In 1h 20m".
+     */
+    public function timer(): string
+    {
+        $span = ($this->scheduled_for ?? $this->created_at)->diffForHumans([
+            'syntax' => CarbonInterface::DIFF_ABSOLUTE,
+            'short' => true,
+            'parts' => 2,
+            'minimumUnit' => 'minute',
+        ]);
+
+        return match (true) {
+            $this->scheduled_for === null => "Waiting {$span}",
+            $this->isLate() => "{$span} late",
+            default => "In {$span}",
+        };
+    }
+
+    /**
+     * Only an order with a chosen time can be late. The others were promised no time.
+     */
+    public function isLate(): bool
+    {
+        return $this->scheduled_for?->isPast() ?? false;
     }
 
     /**

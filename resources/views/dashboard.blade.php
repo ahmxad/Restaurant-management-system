@@ -1,21 +1,24 @@
 <x-layouts::app :title="__('Dashboard')">
     <x-admin.heading :title="__('Dashboard')" :description="__('Signed in as :name.', ['name' => auth()->user()->name]).(auth()->user()->role ? ' '.__('Role: :role.', ['role' => auth()->user()->role->label()]) : '')" />
 
-    @can('manage-content')
+    @canany(['work-kitchen', 'manage-orders', 'manage-content'])
         <div class="grid max-w-4xl gap-4 sm:grid-cols-2">
             @foreach ([
-                ['admin.orders', 'Orders', 'What guests ordered, and how far each order is.'],
-                ['admin.dishes', 'Dishes', 'Prices, sizes, photos and what is sold out.'],
-                ['admin.categories', 'Categories', 'The sections of the menu and their order.'],
-                ['admin.extras', 'Extras', 'Choices guests can add to a dish.'],
-                ['admin.hours', 'Opening hours', 'When the restaurant is open each week.'],
-            ] as [$route, $title, $description])
-                <flux:card class="relative">
-                    <flux:heading size="lg" level="2">
-                        <a href="{{ route($route) }}" wire:navigate class="after:absolute after:inset-0">{{ $title }}</a>
-                    </flux:heading>
-                    <flux:text class="mt-2 text-base">{{ $description }}</flux:text>
-                </flux:card>
+                ['work-kitchen', 'admin.kitchen', 'Kitchen', 'What to cook now, on a screen for the kitchen.'],
+                ['manage-orders', 'admin.orders', 'Orders', 'What guests ordered, and how far each order is.'],
+                ['manage-content', 'admin.dishes', 'Dishes', 'Prices, sizes, photos and what is sold out.'],
+                ['manage-content', 'admin.categories', 'Categories', 'The sections of the menu and their order.'],
+                ['manage-content', 'admin.extras', 'Extras', 'Choices guests can add to a dish.'],
+                ['manage-content', 'admin.hours', 'Opening hours', 'When the restaurant is open each week.'],
+            ] as [$ability, $route, $title, $description])
+                @can($ability)
+                    <flux:card class="relative">
+                        <flux:heading size="lg" level="2">
+                            <a href="{{ route($route) }}" wire:navigate class="after:absolute after:inset-0">{{ $title }}</a>
+                        </flux:heading>
+                        <flux:text class="mt-2 text-base">{{ $description }}</flux:text>
+                    </flux:card>
+                @endcan
             @endforeach
         </div>
     @else
@@ -24,5 +27,5 @@
             <flux:text class="mt-2 text-base">{{ __('The screens for your role are not built yet, or the owner has not given you a role.') }}</flux:text>
             <flux:button class="mt-6" :href="route('home')">{{ __('View website') }}</flux:button>
         </flux:card>
-    @endcan
+    @endcanany
 </x-layouts::app>

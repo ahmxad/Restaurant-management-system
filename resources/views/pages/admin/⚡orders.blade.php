@@ -6,6 +6,7 @@ use App\Models\Order;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -33,6 +34,12 @@ new #[Title('Orders')] class extends Component {
     {
         $this->resetPage();
     }
+
+    /**
+     * Being called is enough, because every call renders the list again.
+     */
+    #[On('echo-private:orders,OrdersChanged')]
+    public function refreshOrders(): void {}
 
     /**
      * @return LengthAwarePaginator<int, Order>
