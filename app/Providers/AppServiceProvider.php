@@ -2,12 +2,15 @@
 
 namespace App\Providers;
 
+use App\Enums\Role;
 use App\Models\RestaurantSettings;
+use App\Models\User;
 use App\Services\OpeningSchedule;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -28,6 +31,19 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureGates();
+    }
+
+    /**
+     * Map roles to abilities. Accounts without a role can do nothing.
+     */
+    private function configureGates(): void
+    {
+        // The menu, opening hours, closures and questions.
+        Gate::define('manage-content', fn (User $user): bool => in_array($user->role, [Role::Owner, Role::Manager], true));
+
+        // Restaurant identity, currency and timezone.
+        Gate::define('manage-settings', fn (User $user): bool => $user->role === Role::Owner);
     }
 
     /**

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Role;
 use App\Models\RestaurantSettings;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -30,14 +31,14 @@ test('seeding again keeps settings that were changed', function () {
     expect(RestaurantSettings::current()->name)->toBe('Renamed Grill');
 });
 
-test('the seeder creates its test account only in the local environment', function (string $environment, int $accounts) {
+test('the seeder creates demo staff only in the local environment', function (string $environment, int $accounts) {
     $this->app->detectEnvironment(fn () => $environment);
 
     $this->app->make(DatabaseSeeder::class)->setContainer($this->app)->run();
 
     expect(User::count())->toBe($accounts);
 })->with([
-    'local' => ['local', 1],
+    'local' => ['local', count(Role::cases())],
     'production' => ['production', 0],
 ]);
 

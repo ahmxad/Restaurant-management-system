@@ -13,7 +13,7 @@ class CreateNewUser implements CreatesNewUsers
     use PasswordValidationRules, ProfileValidationRules;
 
     /**
-     * Validate and create a newly registered user.
+     * Validate and create an account. Public registration is closed, so only staff tools call this.
      *
      * @param  array<string, string>  $input
      */

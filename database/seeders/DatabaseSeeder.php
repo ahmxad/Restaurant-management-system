@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -22,12 +23,20 @@ class DatabaseSeeder extends Seeder
             FaqSeeder::class,
         ]);
 
-        // The factory password is public knowledge, so this account must stay local.
-        if (app()->isLocal() && User::query()->where('email', 'test@example.com')->doesntExist()) {
-            User::factory()->create([
-                'name' => 'Test User',
-                'email' => 'test@example.com',
-            ]);
+        // The factory password is public knowledge, so these accounts must stay local.
+        if (app()->isLocal()) {
+            $this->seedDemoStaff();
+        }
+    }
+
+    private function seedDemoStaff(): void
+    {
+        foreach (Role::cases() as $role) {
+            $email = "{$role->value}@angaar.example";
+
+            if (User::query()->where('email', $email)->doesntExist()) {
+                User::factory()->create(['name' => "Demo {$role->label()}", 'email' => $email, 'role' => $role]);
+            }
         }
     }
 }
