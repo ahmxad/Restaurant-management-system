@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Models\RestaurantSettings;
+use App\Services\OpeningSchedule;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -17,6 +19,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(RestaurantSettings::class, fn () => RestaurantSettings::current());
+        $this->app->scoped(OpeningSchedule::class);
     }
 
     /**
@@ -33,6 +36,9 @@ class AppServiceProvider extends ServiceProvider
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);
+
+        // Outside production, a forgotten eager load fails loudly instead of causing N+1 queries.
+        Model::preventLazyLoading(! app()->isProduction());
 
         DB::prohibitDestructiveCommands(
             app()->isProduction(),
