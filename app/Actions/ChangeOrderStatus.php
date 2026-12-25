@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Enums\OrderStatus;
+use App\Events\OrdersChanged;
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -40,6 +41,8 @@ class ChangeOrderStatus
                 'user_name' => $user->name,
                 'reason' => $status === OrderStatus::Cancelled ? $reason : null,
             ]);
+
+            OrdersChanged::dispatch();
 
             return $locked;
         });

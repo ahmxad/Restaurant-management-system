@@ -52,6 +52,9 @@ class AppServiceProvider extends ServiceProvider
         // Every order, with its guest's contact details.
         Gate::define('manage-orders', fn (User $user): bool => in_array($user->role, [Role::Owner, Role::Manager], true));
 
+        // The kitchen board, which shows no contact details.
+        Gate::define('work-kitchen', fn (User $user): bool => in_array($user->role, [Role::Owner, Role::Manager, Role::Kitchen], true));
+
         // Restaurant identity, currency and timezone.
         Gate::define('manage-settings', fn (User $user): bool => $user->role === Role::Owner);
     }

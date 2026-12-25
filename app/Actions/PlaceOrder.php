@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Enums\OrderType;
 use App\Enums\PaymentMethod;
+use App\Events\OrdersChanged;
 use App\Models\DeliveryZone;
 use App\Models\DiningTable;
 use App\Models\Order;
@@ -111,6 +112,8 @@ class PlaceOrder
                 ]);
             }
         }
+
+        OrdersChanged::dispatch();
 
         return $order;
     }
