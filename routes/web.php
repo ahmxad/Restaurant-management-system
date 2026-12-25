@@ -60,6 +60,12 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
         Route::livewire('reservations', 'pages::admin.reservations')->name('reservations');
     });
 
+    Route::middleware('can:manage-deliveries')->group(function () {
+        Route::livewire('dispatch', 'pages::admin.dispatch')->name('dispatch');
+        Route::livewire('zones', 'pages::admin.zones')->name('zones');
+    });
+    Route::livewire('my-deliveries', 'pages::admin.my-deliveries')->middleware('can:deliver-orders')->name('my-deliveries');
+
     Route::livewire('pos', 'pages::admin.pos')->middleware('can:use-pos')->name('pos');
     Route::livewire('kitchen', 'pages::admin.kitchen')->middleware('can:work-kitchen')->name('kitchen');
     Route::livewire('settings', 'pages::admin.settings')->middleware('can:manage-settings')->name('settings');

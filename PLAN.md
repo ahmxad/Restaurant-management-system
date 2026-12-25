@@ -171,16 +171,18 @@ The original brief has a few forward dependencies. They are resolved like this:
 
 **Tests:** occupancy, valid and invalid slots, conflicts, capacity, concurrency, token validation and revocation.
 
-## [ ] Phase 9 — Delivery management
+## [x] Phase 9 — Delivery management
 
 **Scope:** dispatch and delivery staff workflow.
 
 **Deliverables:** zone and fee administration; dispatch board; assignment; mobile task screen for delivery staff; completion confirmation. No GPS or external maps.
 
 **Acceptance criteria**
-- [ ] Only eligible delivery orders can be assigned
-- [ ] Delivery staff see only their own assignments
-- [ ] Delivery statuses follow the central transition rules
+- [x] Only eligible delivery orders can be assigned
+- [x] Delivery staff see only their own assignments
+- [x] Delivery statuses follow the central transition rules
+
+**Notes:** a rider changes only until the food leaves. The rider completes a delivery and records the cash in one step. A manager can move a delivery for a rider without a phone. Rider screens poll, because riders may not listen to the orders channel.
 
 **Tests:** assignment eligibility, record access, status flow, zone rules.
 

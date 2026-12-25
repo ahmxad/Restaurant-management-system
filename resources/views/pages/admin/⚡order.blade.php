@@ -210,6 +210,7 @@ new class extends Component {
                         'Type' => $order->type->label(),
                         'Table' => $order->dining_table_name,
                         'Address' => implode(', ', array_filter([$order->delivery_address, $order->delivery_zone_name])),
+                        'Rider' => $order->rider_name,
                         'Wanted' => $order->scheduled_for ? $restaurant->formatDateTime($order->scheduled_for) : 'As soon as possible',
                         'Payment' => $order->payment_method->label(),
                         'Note' => $order->note,

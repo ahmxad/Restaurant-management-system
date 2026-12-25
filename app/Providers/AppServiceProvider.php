@@ -62,6 +62,12 @@ class AppServiceProvider extends ServiceProvider
         // Tables, their codes and reservations.
         Gate::define('manage-floor', $this->allow(Role::Owner, Role::Manager, Role::FrontDesk));
 
+        // Delivery areas and who delivers what.
+        Gate::define('manage-deliveries', $this->allow(Role::Owner, Role::Manager));
+
+        // The rider's own list. OrderPolicy decides about each order.
+        Gate::define('deliver-orders', $this->allow(Role::Delivery));
+
         // The kitchen board, which shows no contact details.
         Gate::define('work-kitchen', $this->allow(Role::Owner, Role::Manager, Role::Kitchen));
 

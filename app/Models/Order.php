@@ -33,6 +33,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $delivery_zone_id
  * @property string|null $delivery_zone_name
  * @property string|null $delivery_address
+ * @property int|null $rider_id Not fillable. Only AssignRider sets it.
+ * @property string|null $rider_name
  * @property int|null $dining_table_id
  * @property string|null $dining_table_name
  * @property CarbonImmutable|null $scheduled_for

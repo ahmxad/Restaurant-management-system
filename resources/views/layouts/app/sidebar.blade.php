@@ -33,6 +33,16 @@
                             {{ __('Orders') }}
                         </flux:sidebar.item>
                     @endcan
+                    @can('manage-deliveries')
+                        <flux:sidebar.item icon="truck" :href="route('admin.dispatch')" :current="request()->routeIs('admin.dispatch')" wire:navigate>
+                            {{ __('Deliveries') }}
+                        </flux:sidebar.item>
+                    @endcan
+                    @can('deliver-orders')
+                        <flux:sidebar.item icon="truck" :href="route('admin.my-deliveries')" :current="request()->routeIs('admin.my-deliveries')" wire:navigate>
+                            {{ __('My deliveries') }}
+                        </flux:sidebar.item>
+                    @endcan
                     @can('manage-floor')
                         <flux:sidebar.item icon="squares-2x2" :href="route('admin.tables')" :current="request()->routeIs('admin.tables')" wire:navigate>
                             {{ __('Tables') }}
@@ -66,6 +76,11 @@
                         <flux:sidebar.item icon="question-mark-circle" :href="route('admin.questions')" :current="request()->routeIs('admin.questions')" wire:navigate>
                             {{ __('Questions') }}
                         </flux:sidebar.item>
+                        @can('manage-deliveries')
+                            <flux:sidebar.item icon="map-pin" :href="route('admin.zones')" :current="request()->routeIs('admin.zones')" wire:navigate>
+                                {{ __('Delivery areas') }}
+                            </flux:sidebar.item>
+                        @endcan
                         @can('manage-settings')
                             <flux:sidebar.item icon="cog-6-tooth" :href="route('admin.settings')" :current="request()->routeIs('admin.settings')" wire:navigate>
                                 {{ __('Restaurant details') }}
