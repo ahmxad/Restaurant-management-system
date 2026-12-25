@@ -1,0 +1,119 @@
+# Learning Laravel from Rails
+
+Each concept is added when the project first uses it. File paths point to real code in this repository.
+
+## Quick map
+
+| Rails | Laravel | Here |
+| --- | --- | --- |
+| Bundler, `Gemfile` | Composer, `composer.json` | `composer.json` |
+| `bin/rails` | `php artisan` | `artisan` |
+| `config/routes.rb` | Route files | `routes/web.php` |
+| ERB | Blade | `resources/views` |
+| Active Record | Eloquent | `app/Models` |
+| Hotwire (Turbo and Stimulus) | Livewire | `resources/views/pages` |
+| Devise | Fortify | `config/fortify.php` |
+| `has_secure_password` | `hashed` cast | `app/Models/User.php` |
+| Initializers | Service providers | `app/Providers` |
+| RSpec | Pest | `tests` |
+| FactoryBot | Model factories | `database/factories` |
+| RuboCop | Pint | `pint.json` |
+| Rails credentials, dotenv | `.env` | `.env.example` |
+| `rails console` | `php artisan tinker` | |
+
+## PHP in one minute
+
+- Variables start with `$`, and `->` calls a method on an object (Ruby's `.`).
+- `::` calls something on the class itself, such as `User::query()`.
+- `=>` separates keys and values in arrays; `fn ($x) => $x * 2` is a short closure.
+- `use App\Models\User;` imports a class. Rails autoloads constants by name; PHP needs the import, and Composer finds the file.
+- `#[Fillable([...])]` is an attribute: metadata attached to a class.
+
+## Artisan
+
+Laravel's `bin/rails`. `php artisan list` shows every command.
+
+| Rails | Artisan |
+| --- | --- |
+| `rails g model Dish` | `php artisan make:model Dish` |
+| `rails db:migrate` | `php artisan migrate` |
+| `rails db:rollback` | `php artisan migrate:rollback` |
+| `rails routes` | `php artisan route:list` |
+
+## Migrations
+
+Same idea as Rails, with explicit `up()` and `down()` methods instead of a reversible `change`. See `database/migrations`.
+
+One real difference: there is no `schema.rb` listing columns. The migrations are the source of truth, so use `php artisan db:table users` to inspect a table.
+
+## Models and Eloquent
+
+Eloquent follows the Active Record pattern, like Rails. `app/Models/User.php` shows three differences:
+
+- **Columns are not declared.** Eloquent reads them at runtime, as Rails does. The `@property` comments only help editors and static analysis.
+- **Mass assignment is guarded on the model.** `#[Fillable]` lists what may be set in bulk. Rails does this in the controller with strong parameters.
+- **Casts** convert column values. `'password' => 'hashed'` hashes on assignment.
+
+Traits (`use HasFactory, Notifiable;`) work like Ruby's `include SomeModule`.
+
+## Routing and middleware
+
+```php
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::view('dashboard', 'dashboard')->name('dashboard');
+});
+```
+
+Middleware wraps a request, like Rack middleware, but it is attached to individual routes. It often does the job of `before_action :authenticate_user!`. `route('dashboard')` is the equivalent of `dashboard_path`.
+
+## Blade
+
+Laravel's ERB. `{{ $name }}` prints escaped output, and `{!! $html !!}` prints raw output, so avoid it with user input. `@if` and `@foreach` are directives. `<x-app-logo />` renders a component from `resources/views/components`, similar to a ViewComponent.
+
+## Livewire
+
+A Livewire component is a PHP class with a template. Public properties are its state and public methods are its actions. The browser calls a method, the server runs it, and only the changed HTML is updated.
+
+If you know React: it feels like `useState` and event handlers, but the state lives on the server. If you know Hotwire: it is like Turbo Streams without writing the streams yourself.
+
+The files with `⚡` in `resources/views/pages/settings` are single-file components: PHP at the top, Blade below.
+
+**Security note:** the browser can call any public method and change public properties. Treat them like controller params: validate and authorize every time.
+
+## Service providers and dependency injection
+
+Providers run when the application boots, like Rails initializers. `app/Providers/AppServiceProvider.php` sets project-wide defaults.
+
+Laravel also has a container that builds objects for you. Type-hint a class in a constructor or method and Laravel passes an instance. Rails has no direct equivalent; you would usually call `SomeService.new` yourself.
+
+## Facades
+
+`DB::connection()` looks like a static call, but a facade forwards it to an object from the container. That is why tests can replace it.
+
+## Fortify and rate limiting
+
+Fortify provides authentication routes and logic, like Devise, but this project owns the views. `app/Providers/FortifyServiceProvider.php` connects them and limits login attempts. `RateLimiter` does the job of the `rack-attack` gem.
+
+## Actions
+
+Classes in `app/Actions` do one job, such as `CreateNewUser`. They match Rails service objects. Business rules will live here, not in Livewire components.
+
+## Configuration
+
+`.env` holds secrets and per-machine values. Files in `config/` read them with `env()`. Application code reads `config('app.name')`, never `env()` directly, because production caches the configuration.
+
+`.env.testing` replaces `.env` during tests, similar to the `test` section of `database.yml`.
+
+## Queues
+
+`composer dev` also runs a queue worker. Queued jobs are like Active Job, stored here in the `jobs` table (similar to Solid Queue). The project has no jobs of its own yet.
+
+## Testing with Pest
+
+```php
+test('guests are redirected to the login page', function () {
+    $this->get(route('dashboard'))->assertRedirect(route('login'));
+});
+```
+
+Close to RSpec: `test()` or `it()` and `expect(...)->toBe(...)`. The `RefreshDatabase` trait migrates the test database once and rolls back each test in a transaction, like `use_transactional_fixtures`.
