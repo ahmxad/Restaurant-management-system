@@ -1,7 +1,13 @@
 <?php
 
+use App\Models\Faq;
+use App\Models\HolidayClosure;
+use App\Models\MenuItem;
+use App\Models\OpeningHour;
 use App\Models\RestaurantSettings;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 test('the home page shows the restaurant details from settings', function () {
     RestaurantSettings::factory()->create([
@@ -41,27 +47,85 @@ test('the footer discloses that the restaurant is fictional', function () {
     $this->get(route('home'))->assertSee('Koyla House is a fictional restaurant.');
 });
 
-test('every link on the home page leads somewhere', function () {
-    RestaurantSettings::factory()->create();
-    $html = $this->get(route('home'))->getContent();
+test('every internal link on the public site leads somewhere', function () {
+    Storage::fake('public');
+    $this->seed(DatabaseSeeder::class);
 
-    preg_match_all('/<a[^>]+href="([^"]+)"/', $html, $matches);
-    $links = collect($matches[1])->unique()->reject(fn (string $url) => str($url)->startsWith(['tel:', 'mailto:']));
+    $queue = collect([route('home')]);
+    $pages = [];
+    $fragments = [];
 
-    expect($links)->not->toBeEmpty();
+    while ($url = $queue->shift()) {
+        $page = strtok($url, '#');
 
-    foreach ($links as $url) {
-        $fragment = parse_url($url, PHP_URL_FRAGMENT);
+        if (! isset($pages[$page])) {
+            $pages[$page] = $this->get($page)->assertOk()->getContent();
+            preg_match_all('/<a[^>]+href="([^"]+)"/', $pages[$page], $matches);
 
-        if (! str_starts_with($url, '#')) {
-            $this->get(strtok($url, '#'))->assertOk();
+            foreach (array_unique($matches[1]) as $link) {
+                if (! str_starts_with($link, 'tel:') && ! str_starts_with($link, 'mailto:')) {
+                    $queue->push(str_starts_with($link, '#') ? $page.$link : $link);
+                }
+            }
         }
 
-        if ($fragment) {
-            expect($html)->toContain('id="'.$fragment.'"');
+        if ($fragment = parse_url($url, PHP_URL_FRAGMENT)) {
+            $fragments[$url] = [$page, $fragment];
         }
     }
+
+    foreach ($fragments as [$page, $fragment]) {
+        expect($pages[$page])->toContain('id="'.$fragment.'"');
+    }
+
+    expect($pages)->toHaveKeys([
+        route('menu'), route('menu.category', 'bbq'), route('menu.item', ['bbq', 'seekh-kebab']),
+        route('about'), route('gallery'), route('contact'), route('faq'), route('privacy'), route('terms'),
+    ]);
 });
+
+test('public pages work before any content exists', function (string $route) {
+    $this->get(route($route))->assertOk();
+})->with(['home', 'menu', 'about', 'gallery', 'contact', 'faq', 'privacy', 'terms']);
+
+test('pages carry their own title, description and share image', function () {
+    RestaurantSettings::factory()->create(['name' => 'Koyla House', 'tagline' => null]);
+    $item = MenuItem::factory()->priced()->create(['name' => 'Test boti', 'description' => 'Charred cubes.', 'image_path' => 'menu/boti.webp']);
+
+    $this->get(route('menu.item', [$item->category, $item]))
+        ->assertSee('Test boti | Koyla House')
+        ->assertSee('<meta name="description" content="Charred cubes.">', escape: false)
+        ->assertSee('<meta property="og:image" content="'.$item->imageUrl().'">', escape: false);
+});
+
+test('the contact page shows hours and upcoming closures', function () {
+    RestaurantSettings::factory()->create(['timezone' => 'Asia/Karachi', 'pickup_note' => 'Wait by the coals.']);
+    OpeningHour::factory()->create(['weekday' => 1, 'starts_at' => '17:00', 'ends_at' => '00:00']);
+    HolidayClosure::factory()->create(['reason' => 'Eid holiday', 'starts_on' => '2026-12-29', 'ends_on' => '2026-12-30']);
+    HolidayClosure::factory()->create(['reason' => 'Old closure', 'starts_on' => '2026-11-01', 'ends_on' => '2026-11-02']);
+    $this->travelTo('2026-12-25 12:00');
+
+    $this->get(route('contact'))
+        ->assertSee('5 pm to midnight')
+        ->assertSeeInOrder(['Eid holiday', '29 December', 'to 30 December'])
+        ->assertDontSee('Old closure')
+        ->assertSee('Wait by the coals.')
+        ->assertDontSee('Delivery');
+});
+
+test('unpublished questions stay hidden', function () {
+    Faq::factory()->create(['question' => 'Is this shown?']);
+    Faq::factory()->create(['question' => 'Is this hidden?', 'is_published' => false]);
+
+    $this->get(route('faq'))->assertSee('Is this shown?')->assertDontSee('Is this hidden?');
+});
+
+test('error pages render without touching the database', function (string $code) {
+    DB::enableQueryLog();
+
+    expect(view('errors.'.$code)->render())->toContain('Error '.$code)
+        ->and(DB::getQueryLog())->toBeEmpty();
+})->with(['403', '404', '419', '429', '500', '503']);
 
 test('every photo on the home page exists in the repository', function () {
     preg_match_all('#/(images/site/[\w-]+\.webp)#', $this->get(route('home'))->getContent(), $matches);
