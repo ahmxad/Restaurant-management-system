@@ -14,6 +14,13 @@ use Illuminate\Database\Eloquent\Collection;
  */
 class OpeningSchedule
 {
+    // shortcut: fixed ordering times, move them to settings when a restaurant needs others.
+    private const int SLOT_MINUTES = 30;
+
+    private const int SLOT_LEAD_MINUTES = 30;
+
+    private const int SLOT_DAYS_AHEAD = 2;
+
     /** @var Collection<int, OpeningHour>|null */
     private ?Collection $hours = null;
 
@@ -81,6 +88,41 @@ class OpeningSchedule
         }
 
         return null;
+    }
+
+    /**
+     * List the times an order can be scheduled for, from soon until two days ahead.
+     *
+     * @return array<int, CarbonImmutable> Keyed by Unix time
+     */
+    public function slots(): array
+    {
+        $now = $this->now();
+        $earliest = $now->addMinutes(self::SLOT_LEAD_MINUTES);
+        $slots = [];
+
+        // Yesterday is included because its late window may still be running.
+        for ($day = -1; $day <= self::SLOT_DAYS_AHEAD; $day++) {
+            $date = $now->addDays($day);
+
+            if ($this->closureOn($date) !== null) {
+                continue;
+            }
+
+            foreach ($this->hours()->where('weekday', $date->dayOfWeek) as $hour) {
+                [$slot, $end] = $hour->windowOn($date);
+
+                for (; $slot->lessThan($end); $slot = $slot->addMinutes(self::SLOT_MINUTES)) {
+                    if ($slot->greaterThanOrEqualTo($earliest)) {
+                        $slots[$slot->getTimestamp()] = $slot;
+                    }
+                }
+            }
+        }
+
+        ksort($slots);
+
+        return $slots;
     }
 
     /**

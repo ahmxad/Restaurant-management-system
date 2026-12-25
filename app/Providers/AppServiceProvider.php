@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Enums\Role;
 use App\Models\RestaurantSettings;
 use App\Models\User;
+use App\Services\Cart;
 use App\Services\OpeningSchedule;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->scoped(RestaurantSettings::class, fn () => RestaurantSettings::current());
         $this->app->scoped(OpeningSchedule::class);
+        $this->app->scoped(Cart::class);
     }
 
     /**
