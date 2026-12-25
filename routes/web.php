@@ -25,4 +25,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
 });
 
+Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
+    Route::middleware('can:manage-content')->group(function () {
+        Route::livewire('categories', 'pages::admin.categories')->name('categories');
+        Route::livewire('dishes', 'pages::admin.dishes')->name('dishes');
+        Route::livewire('dishes/create', 'pages::admin.dish-form')->name('dishes.create');
+        Route::livewire('dishes/{item:id}/edit', 'pages::admin.dish-form')->name('dishes.edit');
+        Route::livewire('extras', 'pages::admin.extras')->name('extras');
+        Route::livewire('hours', 'pages::admin.hours')->name('hours');
+        Route::livewire('closures', 'pages::admin.closures')->name('closures');
+        Route::livewire('questions', 'pages::admin.questions')->name('questions');
+    });
+
+    Route::livewire('settings', 'pages::admin.settings')->middleware('can:manage-settings')->name('settings');
+});
+
 require __DIR__.'/settings.php';

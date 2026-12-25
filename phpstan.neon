@@ -9,5 +9,12 @@ parameters:
         - config/
         - database/
         - routes/
+        - resources/views/pages/admin/
 
     level: 7
+
+    ignoreErrors:
+        # A single-file Livewire component is an anonymous class that nothing in the file uses.
+        -
+            identifier: expr.resultUnused
+            path: resources/views/pages/admin/*

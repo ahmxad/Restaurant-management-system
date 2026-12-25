@@ -16,6 +16,37 @@
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
                 </flux:sidebar.group>
+
+                @can('manage-content')
+                    <flux:sidebar.group :heading="__('Menu')" class="mt-4 grid">
+                        <flux:sidebar.item icon="book-open-text" :href="route('admin.dishes')" :current="request()->routeIs('admin.dishes*')" wire:navigate>
+                            {{ __('Dishes') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="layout-grid" :href="route('admin.categories')" :current="request()->routeIs('admin.categories')" wire:navigate>
+                            {{ __('Categories') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="plus-circle" :href="route('admin.extras')" :current="request()->routeIs('admin.extras')" wire:navigate>
+                            {{ __('Extras') }}
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
+
+                    <flux:sidebar.group :heading="__('Website details')" class="mt-4 grid">
+                        <flux:sidebar.item icon="clock" :href="route('admin.hours')" :current="request()->routeIs('admin.hours')" wire:navigate>
+                            {{ __('Opening hours') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="calendar-days" :href="route('admin.closures')" :current="request()->routeIs('admin.closures')" wire:navigate>
+                            {{ __('Closures') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="question-mark-circle" :href="route('admin.questions')" :current="request()->routeIs('admin.questions')" wire:navigate>
+                            {{ __('Questions') }}
+                        </flux:sidebar.item>
+                        @can('manage-settings')
+                            <flux:sidebar.item icon="cog-6-tooth" :href="route('admin.settings')" :current="request()->routeIs('admin.settings')" wire:navigate>
+                                {{ __('Restaurant details') }}
+                            </flux:sidebar.item>
+                        @endcan
+                    </flux:sidebar.group>
+                @endcan
             </flux:sidebar.nav>
 
             <flux:spacer />
