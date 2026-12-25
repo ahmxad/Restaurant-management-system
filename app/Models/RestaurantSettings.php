@@ -42,6 +42,8 @@ class RestaurantSettings extends Model
     /** @use HasFactory<RestaurantSettingsFactory> */
     use HasFactory;
 
+    public const string PHONE_PATTERN = '/^\+?[\d\s()-]{7,20}$/D';
+
     /** Mirrors the database defaults, because the fallback is never saved. */
     protected $attributes = [
         'currency' => 'PKR',

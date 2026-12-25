@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\MenuItemController;
+use App\Http\Controllers\OrderPlacedController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
@@ -8,6 +9,9 @@ Route::get('/', [PageController::class, 'home'])->name('home');
 Route::livewire('menu', 'pages::menu')->name('menu');
 Route::livewire('menu/{category}', 'pages::menu')->name('menu.category');
 Route::get('menu/{category}/{item}', MenuItemController::class)->name('menu.item');
+Route::livewire('cart', 'pages::cart')->name('cart');
+Route::livewire('checkout', 'pages::checkout')->name('checkout');
+Route::get('order-received', OrderPlacedController::class)->name('order.placed');
 Route::view('about', 'pages.about')->name('about');
 Route::get('gallery', [PageController::class, 'gallery'])->name('gallery');
 Route::view('contact', 'pages.contact')->name('contact');

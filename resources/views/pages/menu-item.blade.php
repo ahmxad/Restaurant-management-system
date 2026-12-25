@@ -1,8 +1,3 @@
-@inject('restaurant', 'App\Models\RestaurantSettings')
-@inject('schedule', 'App\Services\OpeningSchedule')
-
-@php($availability = $item->availabilityAt($schedule->now()))
-
 <x-layouts::public :title="$item->name" :description="$item->description" :image="$item->imageUrl()">
     <article class="ground-parchment">
         <div class="grid lg:grid-cols-2">
@@ -21,55 +16,7 @@
                 <p class="mt-5 max-w-[48ch] text-xl leading-relaxed">{{ $item->description }}</p>
                 <x-site.labels :$item class="mt-5 text-lg" />
 
-                <section aria-labelledby="sizes" class="mt-10">
-                    <h2 id="sizes" class="font-display text-display-sm">Sizes and prices</h2>
-                    <dl class="mt-3 text-xl">
-                        @foreach ($item->variants as $variant)
-                            <div class="flex items-baseline justify-between gap-6 border-b border-coal-950/20 py-3">
-                                <dt>
-                                    {{ $variant->name }}
-                                    @unless ($variant->is_available)<span class="ms-2 text-base font-semibold text-chilli-700">Sold out</span>@endunless
-                                </dt>
-                                <dd class="font-semibold whitespace-nowrap tabular-nums">{{ $restaurant->formatMoney($variant->price) }}</dd>
-                            </div>
-                        @endforeach
-                    </dl>
-                </section>
-
-                <section aria-label="Ordering" class="mt-8 rounded-lg bg-parchment-200 p-6">
-                    @if ($availability === App\Enums\ItemAvailability::Available)
-                        <p class="text-lg">Online ordering is not open yet.</p>
-                        <x-site.status class="mt-2 text-lg" />
-                        @if ($restaurant->phone)
-                            <x-site.button :href="$restaurant->phoneUri()" variant="coal" class="mt-4">Call to order</x-site.button>
-                        @endif
-                    @else
-                        <p class="text-lg font-semibold">{{ $availability->label() }}</p>
-                        <p class="mt-1 text-lg">
-                            {{ $availability === App\Enums\ItemAvailability::SoldOut ? 'This dish cannot be ordered until it is back.' : 'This dish can be ordered during its serving times only.' }}
-                        </p>
-                    @endif
-                </section>
-
-                @foreach ($item->addOnGroups as $group)
-                    <section aria-labelledby="group-{{ $group->id }}" class="mt-10">
-                        <div class="flex flex-wrap items-baseline justify-between gap-x-6">
-                            <h2 id="group-{{ $group->id }}" class="font-display text-display-sm">{{ $group->name }}</h2>
-                            <p class="text-ash-on-parchment">{{ $group->rule() }}</p>
-                        </div>
-                        <ul class="mt-3 text-lg">
-                            @foreach ($group->addOns as $addOn)
-                                <li class="flex items-baseline justify-between gap-6 border-b border-coal-950/20 py-2.5">
-                                    <span>
-                                        {{ $addOn->name }}
-                                        @unless ($addOn->is_available)<span class="ms-2 text-base font-semibold text-chilli-700">Sold out</span>@endunless
-                                    </span>
-                                    <span class="whitespace-nowrap tabular-nums">{{ $addOn->price > 0 ? '+ '.$restaurant->formatMoney($addOn->price) : 'No extra charge' }}</span>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </section>
-                @endforeach
+                <livewire:add-to-cart :$item />
 
                 <section aria-labelledby="facts" class="mt-10">
                     <h2 id="facts" class="font-display text-display-sm">Good to know</h2>

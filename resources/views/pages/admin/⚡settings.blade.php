@@ -35,7 +35,7 @@ new #[Title('Restaurant details')] class extends Component {
             'details.description' => ['nullable', 'string', 'max:300'],
             'details.address_line' => ['nullable', 'string', 'max:150'],
             'details.city' => ['nullable', 'string', 'max:80'],
-            'details.phone' => ['nullable', 'regex:/^\+?[\d\s()-]{7,20}$/D'],
+            'details.phone' => ['nullable', 'regex:'.RestaurantSettings::PHONE_PATTERN],
             'details.email' => ['nullable', 'email', 'max:255'],
             'details.currency' => ['required', 'regex:/^[A-Z]{3}$/D'],
             'details.currency_symbol' => ['required', 'string', 'max:8'],

@@ -10,6 +10,9 @@ parameters:
         - database/
         - routes/
         - resources/views/pages/admin/
+        - resources/views/pages/⚡cart.blade.php
+        - resources/views/pages/⚡checkout.blade.php
+        - resources/views/components/⚡add-to-cart.blade.php
 
     level: 7
 
@@ -17,4 +20,4 @@ parameters:
         # A single-file Livewire component is an anonymous class that nothing in the file uses.
         -
             identifier: expr.resultUnused
-            path: resources/views/pages/admin/*
+            path: resources/views/*

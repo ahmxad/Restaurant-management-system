@@ -40,6 +40,14 @@ class AddOnGroup extends Model
     }
 
     /**
+     * Whether guests must pick exactly one, which a form shows as radio buttons.
+     */
+    public function isSingleChoice(): bool
+    {
+        return $this->min_selections === 1 && $this->max_selections === 1;
+    }
+
+    /**
      * Describe the selection rule for guests.
      */
     public function rule(): string
