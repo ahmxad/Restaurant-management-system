@@ -2,6 +2,7 @@
 
 namespace App\Concerns;
 
+use App\Services\OpeningSchedule;
 use Carbon\CarbonImmutable;
 
 /**
@@ -46,5 +47,13 @@ trait HasWeeklyWindow
         }
 
         return null;
+    }
+
+    /**
+     * Describe the hours for guests, such as "1 pm to 5 pm".
+     */
+    public function label(): string
+    {
+        return implode(' to ', array_map(OpeningSchedule::formatTime(...), $this->windowOn(CarbonImmutable::today())));
     }
 }

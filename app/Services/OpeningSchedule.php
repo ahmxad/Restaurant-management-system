@@ -91,7 +91,7 @@ class OpeningSchedule
         $now = $this->now();
 
         if ($window = $this->windowAt($now)) {
-            return 'Open now until '.$this->time($window[1]);
+            return 'Open now until '.self::formatTime($window[1]);
         }
 
         $next = $this->nextOpeningAfter($now);
@@ -107,7 +107,7 @@ class OpeningSchedule
             default => 'on '.$next->format('j F'),
         };
 
-        return "Closed now, opens {$day} at {$this->time($next)}";
+        return "Closed now, opens {$day} at ".self::formatTime($next);
     }
 
     /**
@@ -127,7 +127,7 @@ class OpeningSchedule
                 'day' => $date->format('l'),
                 'hours' => array_values($this->hours()
                     ->where('weekday', $date->dayOfWeek)
-                    ->map(fn (OpeningHour $hour) => implode(' to ', array_map($this->time(...), $hour->windowOn($date))))
+                    ->map(fn (OpeningHour $hour) => $hour->label())
                     ->all()),
                 'isToday' => $date->isSameDay($now),
             ];
@@ -153,9 +153,13 @@ class OpeningSchedule
         return $this->closures()->first(fn (HolidayClosure $closure) => $closure->covers($date));
     }
 
-    private function time(CarbonImmutable $moment): string
+    public static function formatTime(CarbonImmutable $moment): string
     {
-        return $moment->format($moment->minute === 0 ? 'g a' : 'g:i a');
+        return match ($moment->format('H:i')) {
+            '00:00' => 'midnight',
+            '12:00' => 'noon',
+            default => $moment->format($moment->minute === 0 ? 'g a' : 'g:i a'),
+        };
     }
 
     /**

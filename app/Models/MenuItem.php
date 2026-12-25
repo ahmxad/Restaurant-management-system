@@ -101,6 +101,37 @@ class MenuItem extends Model
     }
 
     /**
+     * Limit to items where every word appears in the name, description or category.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function search(Builder $query, string $terms): void
+    {
+        foreach (preg_split('/\s+/', $terms, flags: PREG_SPLIT_NO_EMPTY) ?: [] as $word) {
+            $pattern = '%'.addcslashes($word, '\\%_').'%';
+
+            $query->where(fn (Builder $match) => $match
+                ->whereLike('name', $pattern)
+                ->orWhereLike('description', $pattern)
+                ->orWhereHas('category', fn (Builder $category) => $category->whereLike('name', $pattern)));
+        }
+    }
+
+    /**
+     * Limit to items that suit a diet. Vegan food also suits vegetarians.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function suitableFor(Builder $query, DietaryLabel $diet): void
+    {
+        $query->where(fn (Builder $match) => $match
+            ->whereJsonContains('dietary_labels', $diet->value)
+            ->orWhereJsonContains('dietary_labels', DietaryLabel::Vegan->value));
+    }
+
+    /**
      * Decide whether the item can be ordered at the given moment. An item without schedules is always served.
      */
     public function availabilityAt(CarbonImmutable $moment): ItemAvailability
@@ -123,6 +154,22 @@ class MenuItem extends Model
         $available = $this->variants->where('is_available', true);
 
         return (int) ($available->isEmpty() ? $this->variants : $available)->min('price');
+    }
+
+    /**
+     * List the days for each serving time, from Monday.
+     *
+     * @return array<string, string>
+     */
+    public function servingTimes(): array
+    {
+        return $this->schedules
+            ->sortBy(fn (MenuItemSchedule $schedule) => ($schedule->weekday + 6) % 7)
+            ->groupBy(fn (MenuItemSchedule $schedule) => $schedule->label())
+            ->map(fn (Collection $schedules) => $schedules
+                ->map(fn (MenuItemSchedule $schedule) => CarbonImmutable::getDays()[$schedule->weekday])
+                ->join(', ', ' and '))
+            ->all();
     }
 
     public function getRouteKeyName(): string
