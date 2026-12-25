@@ -2,6 +2,7 @@
 
 use App\Enums\OrderType;
 use App\Enums\PaymentMethod;
+use App\Events\OrdersChanged;
 use App\Models\AddOn;
 use App\Models\AddOnGroup;
 use App\Models\DeliveryZone;
@@ -17,6 +18,7 @@ use App\Services\OpeningSchedule;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 
@@ -44,7 +46,10 @@ function karachi(string $time): string
 }
 
 test('a guest places a pickup order and sees the confirmation', function () {
+    Event::fake([OrdersChanged::class]);
+
     checkout()->set('note', 'No onions')->call('place')->assertHasNoErrors()->assertRedirect(route('order.placed'));
+    Event::assertDispatchedTimes(OrdersChanged::class, 1);
 
     $order = Order::query()->sole();
     expect($order)
