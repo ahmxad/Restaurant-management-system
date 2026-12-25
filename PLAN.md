@@ -1,0 +1,227 @@
+# Implementation Plan
+
+One phase at a time. A phase is ticked only when its acceptance criteria are met and its checks pass. Work then stops until the owner approves the next phase.
+
+**Checks for every phase:** `composer test` (Pint, Larastan, Pest on PostgreSQL), `npm run build`, and a manual pass over the affected screens on phone and desktop widths.
+
+**Docs for every phase:** this file, `docs/ARCHITECTURE.md` for anything structural, `docs/LEARNING.md` for each new Laravel concept, and `README.md` when setup or features change.
+
+## Sequencing decisions
+
+The original brief has a few forward dependencies. They are resolved like this:
+
+- **Roles and policies start in Phase 3**, not Phase 11, because the admin panel, kitchen and POS all need them. Phase 11 adds staff management on top.
+- **Public registration closes in Phase 3.** Until then the starter kit's open registration exists for local development only.
+- **"Menu changes can be made through administration"** (Phase 2) is verified at the end of Phase 3, where the admin screens are built.
+- **Basic tables and delivery zones arrive in Phase 4** because checkout needs them. Phases 8 and 9 add full management.
+- **Stock deduction arrives in Phase 10** and hooks into the order lifecycle built in Phase 5.
+- **Restaurant settings start in Phase 1** (identity) and grow with each phase that adds a setting.
+
+---
+
+## [x] Phase 0 — Environment and foundation
+
+**Scope:** development environment, Laravel application, databases, tooling and documentation. No restaurant features.
+
+**Deliverables:** PHP, Composer, Node and PostgreSQL; Laravel with the official Livewire starter kit; development and test databases; Pest, Pint, Larastan and Boost; project documentation.
+
+**Acceptance criteria**
+- [x] PHP, required extensions, Composer, Node and PostgreSQL work
+- [x] Application and tests connect to separate PostgreSQL databases
+- [x] Starter kit works and the application responds
+- [x] Boost is configured and its generated guidelines are preserved
+- [x] Environment files are ignored by Git; `LICENSE` and history are untouched
+- [x] Test suite and production build pass
+
+**Tests:** starter kit suite plus the test-database isolation test.
+
+## [ ] Phase 1 — Brand identity and design system
+
+**Scope:** visual foundation and the public website shell.
+
+**Deliverables:** design tokens (colour, type, spacing, radii, shadows); buttons, forms, cards, badges, dialogs and navigation; public layout with header, mobile navigation and footer; settings storage for restaurant identity; fictional-business disclosure in the footer.
+
+**Acceptance criteria**
+- [ ] Distinctive, cohesive identity that does not look like the starter kit
+- [ ] Responsive from small phones to desktop
+- [ ] Tokens and components are reused, not duplicated
+- [ ] Keyboard, focus, contrast and reduced motion meet WCAG 2.2 AA
+- [ ] Restaurant name and contact details come from settings
+
+**Tests:** layout rendering, settings fallback and update, disclosure present.
+
+## [ ] Phase 2 — Customer website and menu
+
+**Scope:** public pages and menu browsing.
+
+**Deliverables:** menu schema (categories, items, variants, add-on groups, dietary and allergen data) with seed data; homepage, menu, category, item, search, about, contact, gallery, FAQ, privacy, terms and error pages; opening hours and closures; licensed local images with documented sources; page metadata and Open Graph tags.
+
+**Acceptance criteria**
+- [ ] Menu content comes from the database
+- [ ] Search, filters and category navigation work
+- [ ] Variants and add-ons display correctly
+- [ ] Unavailable and sold-out items are clearly marked and cannot be purchased
+- [ ] No visible link leads to a missing page
+- [ ] Mobile experience is verified
+
+**Tests:** availability rules, starting price, search and filters, hidden categories, public routes.
+
+## [ ] Phase 3 — Admin menu management
+
+**Scope:** administration shell, roles and menu administration.
+
+**Deliverables:** role enum and policies; admin layout; management of categories, items, variants, add-on groups, images, schedules, sold-out state and ordering; local-only demo accounts guarded against production.
+
+**Acceptance criteria**
+- [ ] Authorized staff can manage all menu content
+- [ ] Unauthorized staff and guests are blocked on the server
+- [ ] Validation is comprehensive, including image uploads
+- [ ] Changes appear on the public website
+- [ ] Public registration is closed
+
+**Tests:** category and item CRUD, variant and add-on pricing, role restrictions, upload validation, seeder production guard.
+
+## [ ] Phase 4 — Cart and checkout
+
+**Scope:** guest ordering from cart to created order.
+
+**Deliverables:** cart that survives refreshes; delivery, pickup and dine-in checkout; delivery zones and fees; basic tables; scheduling; payment-method abstraction with cash methods; order creation with snapshots, order numbers and idempotency.
+
+**Acceptance criteria**
+- [ ] A guest can place a complete order of each type
+- [ ] All prices and totals are calculated on the server
+- [ ] Repeated or concurrent submissions create one order
+- [ ] Item, variant, add-on and price details are snapshotted
+- [ ] Invalid slots, closed hours and unavailable items are rejected with clear messages
+- [ ] A failed checkout leaves no partial data
+
+**Tests:** pricing, invalid variants and add-ons, quantities, zone fees and minimums, time slots, duplicate submissions, snapshots, order numbers.
+
+## [ ] Phase 5 — Order management and tracking
+
+**Scope:** order lifecycle, administration and public tracking.
+
+**Deliverables:** transition rules in one place; status history; cancellation with reason; order list with search and filters; order detail and print view; public tracking page.
+
+**Acceptance criteria**
+- [ ] Only valid transitions are accepted, including delivery-only statuses
+- [ ] Every transition records time and responsible user
+- [ ] Tracking tokens are random and stored hashed
+- [ ] Tracking never exposes full phone numbers or addresses
+- [ ] Tracking is rate limited
+
+**Tests:** every valid and invalid transition, cancellation, history, token access, privacy masking, rate limits, staff authorization.
+
+## [ ] Phase 6 — Kitchen and real-time operations
+
+**Scope:** kitchen display with live updates.
+
+**Deliverables:** Laravel Reverb and Echo; private channels; touch-friendly kitchen board with timers, filters and status controls; optional sound; reconnection and polling fallback.
+
+**Acceptance criteria**
+- [ ] New orders appear without a refresh
+- [ ] Unauthorized users cannot subscribe
+- [ ] Payloads contain no private customer data
+- [ ] State is correct after a disconnection, and polling works without Reverb
+- [ ] Sound starts only after a user action and can be turned off
+
+**Tests:** channel authorization, broadcast payloads, kitchen permissions, board filters, transitions from the board.
+
+## [ ] Phase 7 — POS and counter operations
+
+**Scope:** fast staff order entry.
+
+**Deliverables:** POS screen for walk-in, takeaway, phone and dine-in orders; quick customer entry; authorized discounts; payment recording; printable receipts; order history.
+
+**Acceptance criteria**
+- [ ] Cashiers can create and complete an order with minimal navigation
+- [ ] Pricing uses the same server-side rules as checkout
+- [ ] Receipts show historical order data
+- [ ] Unauthorized access and discounts are blocked
+
+**Tests:** cashier access, order creation by type, payment recording, receipt data, discount authorization.
+
+## [ ] Phase 8 — Tables, reservations and QR
+
+**Scope:** dine-in floor management and bookings.
+
+**Deliverables:** table management and floor overview; table occupancy tied to orders; reservation form and administration; table QR codes with regeneration, deactivation and print layouts.
+
+**Acceptance criteria**
+- [ ] Table availability follows orders correctly
+- [ ] Conflicting or over-capacity reservations are rejected, including concurrent ones
+- [ ] QR tokens are random, validated and revocable
+- [ ] QR orders attach to the right table
+
+**Tests:** occupancy, valid and invalid slots, conflicts, capacity, concurrency, token validation and revocation.
+
+**Approval needed:** a QR code library, if no suitable one is already installed.
+
+## [ ] Phase 9 — Delivery management
+
+**Scope:** dispatch and delivery staff workflow.
+
+**Deliverables:** zone and fee administration; dispatch board; assignment; mobile task screen for delivery staff; completion confirmation. No GPS or external maps.
+
+**Acceptance criteria**
+- [ ] Only eligible delivery orders can be assigned
+- [ ] Delivery staff see only their own assignments
+- [ ] Delivery statuses follow the central transition rules
+
+**Tests:** assignment eligibility, record access, status flow, zone rules.
+
+## [ ] Phase 10 — Inventory and purchasing
+
+**Scope:** ingredients, recipes, stock ledger and suppliers.
+
+**Deliverables:** ingredients and units; recipes per item or variant; append-only stock movements; automatic deduction and reversal; low-stock alerts; suppliers; purchase orders with partial receiving; one documented deduction policy.
+
+**Acceptance criteria**
+- [ ] Every stock change has a ledger entry that reconciles with current stock
+- [ ] Concurrent changes cannot corrupt stock
+- [ ] Cancelled orders reverse stock consistently and only once
+- [ ] Receiving updates stock and costs correctly
+
+**Tests:** receiving, deduction, reversal, insufficient stock, concurrency, ledger reconciliation, permissions.
+
+## [ ] Phase 11 — Staff, customers and business tools
+
+**Scope:** staff administration, CRM, coupons and loyalty.
+
+**Deliverables:** staff accounts, profiles, activation and roles; optional shifts and attendance; customer profiles and history; coupons with limits; loyalty ledger with earning, spending, expiry and reversal rules.
+
+**Acceptance criteria**
+- [ ] Role boundaries hold, and only privileged roles manage staff
+- [ ] Deactivated staff lose access
+- [ ] Customer data is visible only to authorized roles
+- [ ] Coupon and loyalty rules are enforced on the server, including usage limits under concurrency
+
+**Tests:** role matrix, deactivation, coupon conditions and limits, loyalty earning, spending and reversal.
+
+## [ ] Phase 12 — Financial records and reporting
+
+**Scope:** expenses, payments and reports. This is operational reporting, not accounting or tax compliance.
+
+**Deliverables:** expenses and categories; payment and refund history; audited adjustments; cash sessions; sales, product, category, payment, delivery, inventory, purchase, expense and customer reports; date filters and CSV export.
+
+**Acceptance criteria**
+- [ ] Every figure comes from database records
+- [ ] Refunds, discounts, cancellations and tax are treated the same way in every report
+- [ ] Date ranges respect the restaurant timezone
+- [ ] Exports match the screen
+
+**Tests:** aggregation with mixed orders, refunds and cancellations, timezone boundaries, export content, permissions.
+
+## [ ] Phase 13 — Final quality and portfolio preparation
+
+**Scope:** full review and presentation.
+
+**Deliverables:** review of routes, links, forms, permissions, workflows, accessibility, performance, SEO and security; fixes; final README with real screenshots, demo instructions and known limitations.
+
+**Acceptance criteria**
+- [ ] Every workflow is exercised end to end
+- [ ] No broken links, N+1 queries or missing indexes on main screens
+- [ ] Accessibility and mobile checks pass
+- [ ] Documentation matches the code and claims only tested features
+
+**Tests:** complete suite plus an end-to-end walkthrough per role.
