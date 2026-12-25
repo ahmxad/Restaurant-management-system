@@ -12,7 +12,9 @@ parameters:
         - resources/views/pages/admin/
         - resources/views/pages/⚡cart.blade.php
         - resources/views/pages/⚡checkout.blade.php
+        - resources/views/pages/⚡reserve.blade.php
         - resources/views/components/⚡add-to-cart.blade.php
+        - resources/views/components/⚡work-clock.blade.php
 
     level: 7
 

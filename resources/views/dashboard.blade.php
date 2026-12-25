@@ -1,6 +1,10 @@
 <x-layouts::app :title="__('Dashboard')">
     <x-admin.heading :title="__('Dashboard')" :description="__('Signed in as :name.', ['name' => auth()->user()->name]).(auth()->user()->role ? ' '.__('Role: :role.', ['role' => auth()->user()->role->label()]) : '')" />
 
+    @if (auth()->user()->role)
+        <livewire:work-clock />
+    @endif
+
     @canany(['use-pos', 'work-kitchen', 'manage-orders', 'manage-floor', 'manage-deliveries', 'deliver-orders', 'manage-inventory', 'manage-content'])
         <div class="grid max-w-4xl gap-4 sm:grid-cols-2">
             @foreach ([
@@ -12,6 +16,7 @@
                 ['manage-inventory', 'admin.ingredients', 'Ingredients', 'What is in stock, and what is running low.'],
                 ['manage-floor', 'admin.tables', 'Tables', 'Which tables are free, and the codes guests scan.'],
                 ['manage-floor', 'admin.reservations', 'Reservations', 'Requests to answer and guests to expect.'],
+                ['manage-staff', 'admin.staff', 'Staff', 'Who can sign in, and who is at work.'],
                 ['manage-content', 'admin.dishes', 'Dishes', 'Prices, sizes, photos and what is sold out.'],
                 ['manage-content', 'admin.categories', 'Categories', 'The sections of the menu and their order.'],
                 ['manage-content', 'admin.extras', 'Extras', 'Choices guests can add to a dish.'],

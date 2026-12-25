@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\SignOutInactiveUsers;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,7 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withBroadcasting(__DIR__.'/../routes/channels.php', ['middleware' => ['web', 'auth', 'verified']])
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->web(append: SignOutInactiveUsers::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

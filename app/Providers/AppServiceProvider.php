@@ -74,13 +74,16 @@ class AppServiceProvider extends ServiceProvider
         // Ingredients, recipes, suppliers and purchase orders.
         Gate::define('manage-inventory', $this->allow(Role::Owner, Role::Manager, Role::Inventory));
 
+        // Staff accounts and attendance.
+        Gate::define('manage-staff', $this->allow(Role::Owner));
+
         // Restaurant identity, currency and timezone.
         Gate::define('manage-settings', $this->allow(Role::Owner));
     }
 
     private function allow(Role ...$roles): Closure
     {
-        return fn (User $user): bool => in_array($user->role, $roles, true);
+        return fn (User $user): bool => $user->is_active && in_array($user->role, $roles, true);
     }
 
     /**

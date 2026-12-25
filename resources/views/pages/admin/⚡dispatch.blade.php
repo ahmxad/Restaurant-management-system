@@ -71,7 +71,7 @@ new #[Title('Deliveries')] class extends Component {
     #[Computed]
     public function riders(): Collection
     {
-        return User::query()->where('role', Role::Delivery)->orderBy('name')->get();
+        return User::query()->where('role', Role::Delivery)->where('is_active', true)->orderBy('name')->get();
     }
 }; ?>
 

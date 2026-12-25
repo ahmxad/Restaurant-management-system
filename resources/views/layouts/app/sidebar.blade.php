@@ -70,6 +70,16 @@
                     </flux:sidebar.group>
                 @endcan
 
+                @canany(['manage-staff'])
+                    <flux:sidebar.group :heading="__('Business')" class="mt-4 grid">
+                        @can('manage-staff')
+                            <flux:sidebar.item icon="identification" :href="route('admin.staff')" :current="request()->routeIs('admin.staff', 'admin.attendance')" wire:navigate>
+                                {{ __('Staff') }}
+                            </flux:sidebar.item>
+                        @endcan
+                    </flux:sidebar.group>
+                @endcanany
+
                 @can('manage-content')
                     <flux:sidebar.group :heading="__('Menu')" class="mt-4 grid">
                         <flux:sidebar.item icon="book-open-text" :href="route('admin.dishes')" :current="request()->routeIs('admin.dishes*')" wire:navigate>

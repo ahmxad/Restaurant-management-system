@@ -13,6 +13,6 @@ class OrderPolicy
      */
     public function deliver(User $user, Order $order): bool
     {
-        return $user->role === Role::Delivery && $order->rider_id === $user->id;
+        return $user->is_active && $user->role === Role::Delivery && $order->rider_id === $user->id;
     }
 }

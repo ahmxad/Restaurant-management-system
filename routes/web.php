@@ -76,6 +76,11 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
         Route::livewire('purchases/{purchase}', 'pages::admin.purchase')->whereNumber('purchase')->name('purchases.show');
     });
 
+    Route::middleware('can:manage-staff')->group(function () {
+        Route::livewire('staff', 'pages::admin.staff')->name('staff');
+        Route::livewire('attendance', 'pages::admin.attendance')->name('attendance');
+    });
+
     Route::livewire('pos', 'pages::admin.pos')->middleware('can:use-pos')->name('pos');
     Route::livewire('kitchen', 'pages::admin.kitchen')->middleware('can:work-kitchen')->name('kitchen');
     Route::livewire('settings', 'pages::admin.settings')->middleware('can:manage-settings')->name('settings');

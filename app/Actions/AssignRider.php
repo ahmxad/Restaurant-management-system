@@ -27,7 +27,7 @@ class AssignRider
             $problem = match (true) {
                 $locked->type !== OrderType::Delivery => 'Only delivery orders have a rider.',
                 ! in_array($locked->status, [OrderStatus::Placed, OrderStatus::Preparing, OrderStatus::Ready], true) => "Order {$locked->number()} is \"{$locked->status->label()}\", so its rider cannot change.",
-                $rider !== null && $rider->role !== Role::Delivery => "{$rider->name} does not deliver orders.",
+                $rider !== null && ($rider->role !== Role::Delivery || ! $rider->is_active) => "{$rider->name} does not deliver orders.",
                 default => null,
             };
 
