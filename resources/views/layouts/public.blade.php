@@ -5,6 +5,7 @@
 @php
     $links = [
         'Menu' => route('menu'),
+        'Book a table' => route('reserve'),
         'About' => route('about'),
         'Gallery' => route('gallery'),
         'Contact' => route('contact'),

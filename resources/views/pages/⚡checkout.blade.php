@@ -55,6 +55,14 @@ new class extends Component {
             return;
         }
 
+        // A guest who scanned the code on a table orders to that table.
+        $table = DiningTable::forCode(session('table.token'));
+
+        if ($table !== null && $this->isOpen()) {
+            $this->type = OrderType::DineIn->value;
+            $this->dining_table_id = (string) $table->id;
+        }
+
         // A late request can bring an ordered cart back. A new key makes sure that the next order is not mistaken for the old one.
         $this->key = Order::query()->withToken($cart->key())->exists() ? $cart->renewKey() : $cart->key();
     }

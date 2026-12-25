@@ -97,32 +97,54 @@ class OpeningSchedule
      */
     public function slots(): array
     {
-        $now = $this->now();
-        $earliest = $now->addMinutes(self::SLOT_LEAD_MINUTES);
         $slots = [];
 
         // Yesterday is included because its late window may still be running.
         for ($day = -1; $day <= self::SLOT_DAYS_AHEAD; $day++) {
-            $date = $now->addDays($day);
-
-            if ($this->closureOn($date) !== null) {
-                continue;
-            }
-
-            foreach ($this->hours()->where('weekday', $date->dayOfWeek) as $hour) {
-                [$slot, $end] = $hour->windowOn($date);
-
-                for (; $slot->lessThan($end); $slot = $slot->addMinutes(self::SLOT_MINUTES)) {
-                    if ($slot->greaterThanOrEqualTo($earliest)) {
-                        $slots[$slot->getTimestamp()] = $slot;
-                    }
-                }
-            }
+            $slots += $this->timesOn($this->now()->addDays($day));
         }
 
         ksort($slots);
 
         return $slots;
+    }
+
+    /**
+     * List the times a visit of this length can start in the opening windows of a date.
+     *
+     * @return array<int, CarbonImmutable> Keyed by Unix time
+     */
+    public function reservationTimes(CarbonImmutable $date, int $minutes): array
+    {
+        return $this->timesOn($date, $minutes);
+    }
+
+    /**
+     * @param  int  $minutes  How long before closing the last time has to be
+     * @return array<int, CarbonImmutable>
+     */
+    private function timesOn(CarbonImmutable $date, int $minutes = 1): array
+    {
+        if ($this->closureOn($date) !== null) {
+            return [];
+        }
+
+        $earliest = $this->now()->addMinutes(self::SLOT_LEAD_MINUTES);
+        $times = [];
+
+        foreach ($this->hours()->where('weekday', $date->dayOfWeek) as $hour) {
+            [$time, $end] = $hour->windowOn($date);
+
+            for (; $time->addMinutes($minutes)->lessThanOrEqualTo($end); $time = $time->addMinutes(self::SLOT_MINUTES)) {
+                if ($time->greaterThanOrEqualTo($earliest)) {
+                    $times[$time->getTimestamp()] = $time;
+                }
+            }
+        }
+
+        ksort($times);
+
+        return $times;
     }
 
     /**

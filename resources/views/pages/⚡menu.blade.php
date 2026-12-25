@@ -103,6 +103,9 @@ new class extends Component {
         <x-site.page-header :title="$this->category->name ?? 'Menu'">
             <p>{{ $this->category->description ?? 'Everything from the coals, the karahi and the tandoor. Open a dish for its sizes, extras and allergens.' }}</p>
             <x-site.status class="mt-4 text-saffron-300" />
+            @if (session('table.name'))
+                <p class="mt-2 font-semibold">You are ordering to {{ session('table.name') }}.</p>
+            @endif
         </x-site.page-header>
         @if ($this->category?->imageUrl())
             <div class="absolute inset-y-0 end-0 -z-10 hidden w-1/2 lg:block">

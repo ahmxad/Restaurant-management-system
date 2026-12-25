@@ -33,6 +33,14 @@
                             {{ __('Orders') }}
                         </flux:sidebar.item>
                     @endcan
+                    @can('manage-floor')
+                        <flux:sidebar.item icon="squares-2x2" :href="route('admin.tables')" :current="request()->routeIs('admin.tables')" wire:navigate>
+                            {{ __('Tables') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="calendar" :href="route('admin.reservations')" :current="request()->routeIs('admin.reservations')" wire:navigate>
+                            {{ __('Reservations') }}
+                        </flux:sidebar.item>
+                    @endcan
                 </flux:sidebar.group>
 
                 @can('manage-content')

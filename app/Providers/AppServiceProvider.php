@@ -59,6 +59,9 @@ class AppServiceProvider extends ServiceProvider
         // What costs the restaurant money: discounts, cancellations and refunds.
         Gate::define('approve-exceptions', $this->allow(Role::Owner, Role::Manager));
 
+        // Tables, their codes and reservations.
+        Gate::define('manage-floor', $this->allow(Role::Owner, Role::Manager, Role::FrontDesk));
+
         // The kitchen board, which shows no contact details.
         Gate::define('work-kitchen', $this->allow(Role::Owner, Role::Manager, Role::Kitchen));
 

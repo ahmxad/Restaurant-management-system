@@ -11,7 +11,7 @@ use Livewire\Component;
 new #[Title('Restaurant details')] class extends Component {
     use NormalizesInput, UploadsImage;
 
-    /** @var array<string, string|null> */
+    /** @var array<string, string|int|null> */
     public array $details = [];
 
     public function boot(): void
@@ -23,7 +23,7 @@ new #[Title('Restaurant details')] class extends Component {
     {
         $this->details = $settings->only([
             'name', 'tagline', 'description', 'address_line', 'city', 'phone', 'email',
-            'currency', 'currency_symbol', 'timezone', 'dine_in_note', 'pickup_note', 'delivery_note',
+            'currency', 'currency_symbol', 'timezone', 'reservation_minutes', 'dine_in_note', 'pickup_note', 'delivery_note',
         ]);
     }
 
@@ -40,6 +40,7 @@ new #[Title('Restaurant details')] class extends Component {
             'details.currency' => ['required', 'regex:/^[A-Z]{3}$/D'],
             'details.currency_symbol' => ['required', 'string', 'max:8'],
             'details.timezone' => ['required', 'timezone:all'],
+            'details.reservation_minutes' => ['required', 'integer', 'between:30,480'],
             'details.dine_in_note' => ['nullable', 'string', 'max:300'],
             'details.pickup_note' => ['nullable', 'string', 'max:300'],
             'details.delivery_note' => ['nullable', 'string', 'max:300'],
@@ -87,7 +88,8 @@ new #[Title('Restaurant details')] class extends Component {
         </div>
 
         <div class="grid gap-6">
-            <flux:heading size="lg" level="2">Currency and time</flux:heading>
+            <flux:heading size="lg" level="2">Bookings, currency and time</flux:heading>
+            <flux:input wire:model="details.reservation_minutes" type="number" min="30" max="480" step="15" label="Minutes per reservation" description:trailing="How long a reservation keeps its table. Existing reservations do not change." required />
             <flux:text>Changing the currency does not convert prices.</flux:text>
             <div class="grid gap-6 sm:grid-cols-2">
                 <flux:input wire:model="details.currency" label="Currency code" maxlength="3" required />

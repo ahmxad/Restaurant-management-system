@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\MenuItemController;
+use App\Http\Controllers\OrderAtTableController;
 use App\Http\Controllers\OrderPlacedController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PrintOrderController;
+use App\Http\Controllers\PrintTableCodesController;
 use App\Http\Controllers\TrackOrderController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +17,8 @@ Route::livewire('cart', 'pages::cart')->name('cart');
 Route::livewire('checkout', 'pages::checkout')->name('checkout');
 Route::get('order-received', OrderPlacedController::class)->name('order.placed');
 Route::get('track/{token}', TrackOrderController::class)->whereUuid('token')->middleware('throttle:tracking')->name('order.track');
+Route::livewire('reserve', 'pages::reserve')->name('reserve');
+Route::get('table/{token}', OrderAtTableController::class)->middleware('throttle:tracking')->name('table');
 Route::view('about', 'pages.about')->name('about');
 Route::get('gallery', [PageController::class, 'gallery'])->name('gallery');
 Route::view('contact', 'pages.contact')->name('contact');
@@ -48,6 +52,12 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
         Route::livewire('orders', 'pages::admin.orders')->name('orders');
         Route::livewire('orders/{order}', 'pages::admin.order')->whereNumber('order')->name('orders.show');
         Route::get('orders/{order}/print', PrintOrderController::class)->whereNumber('order')->name('orders.print');
+    });
+
+    Route::middleware('can:manage-floor')->group(function () {
+        Route::livewire('tables', 'pages::admin.tables')->name('tables');
+        Route::get('tables/codes', PrintTableCodesController::class)->name('tables.codes');
+        Route::livewire('reservations', 'pages::admin.reservations')->name('reservations');
     });
 
     Route::livewire('pos', 'pages::admin.pos')->middleware('can:use-pos')->name('pos');

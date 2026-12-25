@@ -155,21 +155,21 @@ The original brief has a few forward dependencies. They are resolved like this:
 
 **Tests:** cashier access, order creation by type, payment recording, receipt data, discount authorization.
 
-## [ ] Phase 8 — Tables, reservations and QR
+## [x] Phase 8 — Tables, reservations and QR
 
 **Scope:** dine-in floor management and bookings.
 
 **Deliverables:** table management and floor overview; table occupancy tied to orders; reservation form and administration; table QR codes with regeneration, deactivation and print layouts.
 
 **Acceptance criteria**
-- [ ] Table availability follows orders correctly
-- [ ] Conflicting or over-capacity reservations are rejected, including concurrent ones
-- [ ] QR tokens are random, validated and revocable
-- [ ] QR orders attach to the right table
+- [x] Table availability follows orders correctly
+- [x] Conflicting or over-capacity reservations are rejected, including concurrent ones
+- [x] QR tokens are random, validated and revocable
+- [x] QR orders attach to the right table
+
+**Notes:** occupancy is worked out from open orders and seated reservations, never stored. A request keeps a table at once, and a PostgreSQL exclusion constraint refuses overlaps. A party gets one table; larger parties call. No message is sent to guests, so staff confirm by phone. Codes are drawn with `bacon/bacon-qr-code`, which Fortify already installs.
 
 **Tests:** occupancy, valid and invalid slots, conflicts, capacity, concurrency, token validation and revocation.
-
-**Approval needed:** a QR code library, if no suitable one is already installed.
 
 ## [ ] Phase 9 — Delivery management
 

@@ -1,12 +1,14 @@
 <x-layouts::app :title="__('Dashboard')">
     <x-admin.heading :title="__('Dashboard')" :description="__('Signed in as :name.', ['name' => auth()->user()->name]).(auth()->user()->role ? ' '.__('Role: :role.', ['role' => auth()->user()->role->label()]) : '')" />
 
-    @canany(['use-pos', 'work-kitchen', 'manage-orders', 'manage-content'])
+    @canany(['use-pos', 'work-kitchen', 'manage-orders', 'manage-floor', 'manage-content'])
         <div class="grid max-w-4xl gap-4 sm:grid-cols-2">
             @foreach ([
                 ['use-pos', 'admin.pos', 'New order', 'Take an order at the counter or by phone.'],
                 ['work-kitchen', 'admin.kitchen', 'Kitchen', 'What to cook now, on a screen for the kitchen.'],
                 ['manage-orders', 'admin.orders', 'Orders', 'What guests ordered, and how far each order is.'],
+                ['manage-floor', 'admin.tables', 'Tables', 'Which tables are free, and the codes guests scan.'],
+                ['manage-floor', 'admin.reservations', 'Reservations', 'Requests to answer and guests to expect.'],
                 ['manage-content', 'admin.dishes', 'Dishes', 'Prices, sizes, photos and what is sold out.'],
                 ['manage-content', 'admin.categories', 'Categories', 'The sections of the menu and their order.'],
                 ['manage-content', 'admin.extras', 'Extras', 'Choices guests can add to a dish.'],
