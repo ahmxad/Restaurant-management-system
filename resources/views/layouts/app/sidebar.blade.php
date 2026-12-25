@@ -53,6 +53,23 @@
                     @endcan
                 </flux:sidebar.group>
 
+                @can('manage-inventory')
+                    <flux:sidebar.group :heading="__('Stock')" class="mt-4 grid">
+                        <flux:sidebar.item icon="archive-box" :href="route('admin.ingredients')" :current="request()->routeIs('admin.ingredients*')" wire:navigate>
+                            {{ __('Ingredients') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="beaker" :href="route('admin.recipes')" :current="request()->routeIs('admin.recipes')" wire:navigate>
+                            {{ __('Recipes') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="shopping-cart" :href="route('admin.purchases')" :current="request()->routeIs('admin.purchases*')" wire:navigate>
+                            {{ __('Purchases') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="building-storefront" :href="route('admin.suppliers')" :current="request()->routeIs('admin.suppliers')" wire:navigate>
+                            {{ __('Suppliers') }}
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
+                @endcan
+
                 @can('manage-content')
                     <flux:sidebar.group :heading="__('Menu')" class="mt-4 grid">
                         <flux:sidebar.item icon="book-open-text" :href="route('admin.dishes')" :current="request()->routeIs('admin.dishes*')" wire:navigate>

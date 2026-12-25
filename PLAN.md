@@ -186,17 +186,19 @@ The original brief has a few forward dependencies. They are resolved like this:
 
 **Tests:** assignment eligibility, record access, status flow, zone rules.
 
-## [ ] Phase 10 — Inventory and purchasing
+## [x] Phase 10 — Inventory and purchasing
 
 **Scope:** ingredients, recipes, stock ledger and suppliers.
 
 **Deliverables:** ingredients and units; recipes per item or variant; append-only stock movements; automatic deduction and reversal; low-stock alerts; suppliers; purchase orders with partial receiving; one documented deduction policy.
 
 **Acceptance criteria**
-- [ ] Every stock change has a ledger entry that reconciles with current stock
-- [ ] Concurrent changes cannot corrupt stock
-- [ ] Cancelled orders reverse stock consistently and only once
-- [ ] Receiving updates stock and costs correctly
+- [x] Every stock change has a ledger entry that reconciles with current stock
+- [x] Concurrent changes cannot corrupt stock
+- [x] Cancelled orders reverse stock consistently and only once
+- [x] Receiving updates stock and costs correctly
+
+**Notes:** the deduction policy is: recipes leave stock when the kitchen starts an order; a cancellation before the food is ready gives everything back; later the food stays used. Orders are never blocked by stock, so stock can go below zero and is shown as out. Waste cannot exceed stock. Extras have no recipe. Costs are a moving average.
 
 **Tests:** receiving, deduction, reversal, insufficient stock, concurrency, ledger reconciliation, permissions.
 

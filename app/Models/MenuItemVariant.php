@@ -4,9 +4,11 @@ namespace App\Models;
 
 use Database\Factories\MenuItemVariantFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * A size or serving of a menu item. Every price lives here, even for items with one size.
@@ -17,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $price
  * @property bool $is_available
  * @property int $position
+ * @property-read Collection<int, Ingredient> $ingredients
  */
 #[Fillable(['menu_item_id', 'name', 'price', 'is_available', 'position'])]
 class MenuItemVariant extends Model
@@ -30,6 +33,16 @@ class MenuItemVariant extends Model
     public function item(): BelongsTo
     {
         return $this->belongsTo(MenuItem::class, 'menu_item_id');
+    }
+
+    /**
+     * The recipe for one portion, with the quantity of each ingredient on the pivot.
+     *
+     * @return BelongsToMany<Ingredient, $this>
+     */
+    public function ingredients(): BelongsToMany
+    {
+        return $this->belongsToMany(Ingredient::class)->withPivot('quantity')->orderBy('name');
     }
 
     /**

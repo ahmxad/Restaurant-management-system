@@ -14,6 +14,8 @@ use Illuminate\Validation\ValidationException;
  */
 class ChangeOrderStatus
 {
+    public function __construct(private readonly UseStockForOrder $stock) {}
+
     /**
      * @param  string|null  $reason  Required for a cancellation, ignored otherwise
      *
@@ -34,6 +36,7 @@ class ChangeOrderStatus
                 throw ValidationException::withMessages(['reason' => 'Enter why the order is cancelled.']);
             }
 
+            $wasCooking = $locked->status === OrderStatus::Preparing;
             $locked->forceFill(['status' => $status])->save();
             $locked->statusChanges()->create([
                 'status' => $status,
@@ -41,6 +44,12 @@ class ChangeOrderStatus
                 'user_name' => $user->name,
                 'reason' => $status === OrderStatus::Cancelled ? $reason : null,
             ]);
+
+            if ($status === OrderStatus::Preparing) {
+                $this->stock->take($locked, $user);
+            } elseif ($status === OrderStatus::Cancelled && $wasCooking) {
+                $this->stock->giveBack($locked, $user);
+            }
 
             OrdersChanged::dispatch();
 

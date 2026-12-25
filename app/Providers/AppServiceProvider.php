@@ -71,6 +71,9 @@ class AppServiceProvider extends ServiceProvider
         // The kitchen board, which shows no contact details.
         Gate::define('work-kitchen', $this->allow(Role::Owner, Role::Manager, Role::Kitchen));
 
+        // Ingredients, recipes, suppliers and purchase orders.
+        Gate::define('manage-inventory', $this->allow(Role::Owner, Role::Manager, Role::Inventory));
+
         // Restaurant identity, currency and timezone.
         Gate::define('manage-settings', $this->allow(Role::Owner));
     }

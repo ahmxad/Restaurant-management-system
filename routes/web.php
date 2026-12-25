@@ -66,6 +66,16 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     });
     Route::livewire('my-deliveries', 'pages::admin.my-deliveries')->middleware('can:deliver-orders')->name('my-deliveries');
 
+    Route::middleware('can:manage-inventory')->group(function () {
+        Route::livewire('ingredients', 'pages::admin.ingredients')->name('ingredients');
+        Route::livewire('ingredients/{ingredient}', 'pages::admin.ingredient')->whereNumber('ingredient')->name('ingredients.show');
+        Route::livewire('recipes', 'pages::admin.recipes')->name('recipes');
+        Route::livewire('suppliers', 'pages::admin.suppliers')->name('suppliers');
+        Route::livewire('purchases', 'pages::admin.purchases')->name('purchases');
+        Route::livewire('purchases/create', 'pages::admin.purchase')->name('purchases.create');
+        Route::livewire('purchases/{purchase}', 'pages::admin.purchase')->whereNumber('purchase')->name('purchases.show');
+    });
+
     Route::livewire('pos', 'pages::admin.pos')->middleware('can:use-pos')->name('pos');
     Route::livewire('kitchen', 'pages::admin.kitchen')->middleware('can:work-kitchen')->name('kitchen');
     Route::livewire('settings', 'pages::admin.settings')->middleware('can:manage-settings')->name('settings');

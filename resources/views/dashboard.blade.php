@@ -1,7 +1,7 @@
 <x-layouts::app :title="__('Dashboard')">
     <x-admin.heading :title="__('Dashboard')" :description="__('Signed in as :name.', ['name' => auth()->user()->name]).(auth()->user()->role ? ' '.__('Role: :role.', ['role' => auth()->user()->role->label()]) : '')" />
 
-    @canany(['use-pos', 'work-kitchen', 'manage-orders', 'manage-floor', 'manage-deliveries', 'deliver-orders', 'manage-content'])
+    @canany(['use-pos', 'work-kitchen', 'manage-orders', 'manage-floor', 'manage-deliveries', 'deliver-orders', 'manage-inventory', 'manage-content'])
         <div class="grid max-w-4xl gap-4 sm:grid-cols-2">
             @foreach ([
                 ['use-pos', 'admin.pos', 'New order', 'Take an order at the counter or by phone.'],
@@ -9,6 +9,7 @@
                 ['manage-orders', 'admin.orders', 'Orders', 'What guests ordered, and how far each order is.'],
                 ['manage-deliveries', 'admin.dispatch', 'Deliveries', 'Give orders to riders and see what is on the road.'],
                 ['deliver-orders', 'admin.my-deliveries', 'My deliveries', 'Addresses, phone numbers and money to collect.'],
+                ['manage-inventory', 'admin.ingredients', 'Ingredients', 'What is in stock, and what is running low.'],
                 ['manage-floor', 'admin.tables', 'Tables', 'Which tables are free, and the codes guests scan.'],
                 ['manage-floor', 'admin.reservations', 'Reservations', 'Requests to answer and guests to expect.'],
                 ['manage-content', 'admin.dishes', 'Dishes', 'Prices, sizes, photos and what is sold out.'],
