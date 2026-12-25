@@ -2,11 +2,16 @@
 
 namespace App\Models;
 
+use App\Enums\OrderStatus;
 use App\Enums\OrderType;
 use App\Enums\PaymentMethod;
 use Carbon\CarbonImmutable;
+use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -14,7 +19,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * A placed order. Names and prices are copies from the moment it was placed.
  *
  * @property int $id
- * @property string $idempotency_key
+ * @property string $token_hash
+ * @property OrderStatus $status Not fillable. Only ChangeOrderStatus changes it.
  * @property OrderType $type
  * @property PaymentMethod $payment_method
  * @property string $customer_name
@@ -29,16 +35,25 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $subtotal
  * @property int $delivery_fee
  * @property int $total
- * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable $created_at
  * @property-read Collection<int, OrderItem> $items
+ * @property-read Collection<int, OrderStatusChange> $statusChanges
  */
 #[Fillable([
-    'idempotency_key', 'type', 'payment_method', 'customer_name', 'customer_phone',
+    'token_hash', 'type', 'payment_method', 'customer_name', 'customer_phone',
     'delivery_zone_id', 'delivery_zone_name', 'delivery_address', 'dining_table_id', 'dining_table_name',
     'scheduled_for', 'note', 'subtotal', 'delivery_fee', 'total',
 ])]
 class Order extends Model
 {
+    /** @use HasFactory<OrderFactory> */
+    use HasFactory;
+
+    private const int NUMBER_OFFSET = 1000;
+
+    /** Mirrors the database default for a new order. */
+    protected $attributes = ['status' => OrderStatus::Placed->value];
+
     /**
      * @return HasMany<OrderItem, $this>
      */
@@ -48,11 +63,71 @@ class Order extends Model
     }
 
     /**
+     * @return HasMany<OrderStatusChange, $this>
+     */
+    public function statusChanges(): HasMany
+    {
+        return $this->hasMany(OrderStatusChange::class)->orderBy('id');
+    }
+
+    /**
+     * Tokens are stored only as hashes, so a copy of the database opens nobody's tracking page.
+     */
+    public static function hashToken(string $token): string
+    {
+        return hash('sha256', $token);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withToken(Builder $query, string $token): void
+    {
+        $query->where('token_hash', self::hashToken($token));
+    }
+
+    /**
+     * Limit to orders with this number, name or part of a phone number.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function search(Builder $query, string $terms): void
+    {
+        $terms = trim($terms);
+
+        if ($terms === '') {
+            return;
+        }
+
+        if (preg_match('/^[\d\s#+()-]+$/', $terms) !== 1) {
+            $query->whereLike('customer_name', '%'.addcslashes($terms, '\\%_').'%');
+
+            return;
+        }
+
+        $digits = preg_replace('/\D/', '', $terms);
+
+        $query->where(fn (Builder $match) => $match
+            ->where('id', (int) $digits - self::NUMBER_OFFSET)
+            ->orWhereRaw("regexp_replace(customer_phone, '\D', '', 'g') LIKE ?", ["%{$digits}%"]));
+    }
+
+    /**
+     * Get the last digits of the phone number, enough for guests to recognise their own.
+     */
+    public function phoneEnding(): string
+    {
+        return substr((string) preg_replace('/\D/', '', $this->customer_phone), -3);
+    }
+
+    /**
      * Get the short number guests and staff say aloud. It is not a secret, so it must never grant access.
      */
     public function number(): string
     {
-        return (string) (1000 + $this->id);
+        return (string) (self::NUMBER_OFFSET + $this->id);
     }
 
     /**
@@ -61,6 +136,7 @@ class Order extends Model
     protected function casts(): array
     {
         return [
+            'status' => OrderStatus::class,
             'type' => OrderType::class,
             'payment_method' => PaymentMethod::class,
             'scheduled_for' => 'immutable_datetime',

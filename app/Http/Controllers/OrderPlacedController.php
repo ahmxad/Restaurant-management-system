@@ -13,10 +13,10 @@ class OrderPlacedController extends Controller
      */
     public function __invoke(): View|RedirectResponse
     {
-        $order = Order::query()->with('items.addOns')->find(session('placed_order_id'));
+        $order = Order::query()->with('items.addOns')->withToken((string) session('placed_order_token'))->first();
 
         return $order === null
             ? redirect()->route('menu')
-            : view('pages.order-placed', ['order' => $order]);
+            : view('pages.order-placed', ['order' => $order, 'token' => session('placed_order_token')]);
     }
 }

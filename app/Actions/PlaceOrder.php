@@ -38,7 +38,7 @@ class PlaceOrder
      */
     public function handle(string $key, array $details, array $selections, int $shownTotal): Order
     {
-        $placed = Order::query()->firstWhere('idempotency_key', $key);
+        $placed = Order::query()->withToken($key)->first();
 
         if ($placed !== null) {
             return $placed;
@@ -57,7 +57,7 @@ class PlaceOrder
         }
 
         $attributes = [
-            'idempotency_key' => $key,
+            'token_hash' => Order::hashToken($key),
             'type' => $type,
             'payment_method' => PaymentMethod::for($type),
             'customer_name' => $details['customer_name'],
@@ -79,7 +79,7 @@ class PlaceOrder
             return DB::transaction(fn (): Order => $this->store($attributes, $lines));
         } catch (UniqueConstraintViolationException) {
             // The same cart was submitted twice at once, and the other request won.
-            return Order::query()->where('idempotency_key', $key)->firstOrFail();
+            return Order::query()->withToken($key)->firstOrFail();
         }
     }
 

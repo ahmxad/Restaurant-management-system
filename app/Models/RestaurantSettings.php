@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Services\ImageStore;
+use App\Services\OpeningSchedule;
+use Carbon\CarbonImmutable;
 use Database\Factories\RestaurantSettingsFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -82,6 +84,16 @@ class RestaurantSettings extends Model
     public function logoUrl(): ?string
     {
         return $this->logo_path ? Storage::disk('public')->url(ImageStore::thumbnail($this->logo_path)) : null;
+    }
+
+    /**
+     * Write a moment in the restaurant's timezone, such as "Friday 25 December, 1:30 pm".
+     */
+    public function formatDateTime(CarbonImmutable $moment): string
+    {
+        $local = $moment->timezone($this->timezone);
+
+        return $local->format('l j F').', '.OpeningSchedule::formatTime($local);
     }
 
     /**

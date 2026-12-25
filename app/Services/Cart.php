@@ -46,6 +46,8 @@ class Cart
         }
 
         session(['cart.lines' => $selections]);
+        // Made now and not at checkout, where two tabs opened at once could each make their own.
+        $this->key();
     }
 
     /**
@@ -102,7 +104,7 @@ class Cart
     }
 
     /**
-     * Get the key that lets this cart become one order only.
+     * Get the random key that lets this cart become one order only. Afterwards it is the guest's tracking link.
      */
     public function key(): string
     {

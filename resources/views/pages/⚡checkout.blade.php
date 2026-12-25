@@ -56,7 +56,7 @@ new class extends Component {
         }
 
         // A late request can bring an ordered cart back. A new key makes sure that the next order is not mistaken for the old one.
-        $this->key = Order::query()->where('idempotency_key', $cart->key())->exists() ? $cart->renewKey() : $cart->key();
+        $this->key = Order::query()->withToken($cart->key())->exists() ? $cart->renewKey() : $cart->key();
     }
 
     public function place(Cart $cart, PlaceOrder $placeOrder): void
@@ -86,7 +86,7 @@ new class extends Component {
             throw ValidationException::withMessages(['cart' => 'Too many orders from this connection. Wait a few minutes, or call us.']);
         }
 
-        $order = $placeOrder->handle($this->key, [
+        $placeOrder->handle($this->key, [
             'type' => OrderType::from($data['type']),
             'customer_name' => $data['customer_name'],
             'customer_phone' => $data['customer_phone'],
@@ -102,7 +102,7 @@ new class extends Component {
             $cart->clear();
         }
 
-        session(['placed_order_id' => $order->id]);
+        session(['placed_order_token' => $this->key]);
         $this->redirectRoute('order.placed');
     }
 

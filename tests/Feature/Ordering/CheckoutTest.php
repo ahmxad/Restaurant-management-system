@@ -204,6 +204,12 @@ test('an ordered cart that comes back gets a new key', function () {
     expect(Order::count())->toBe(2);
 });
 
+test('the cart has its key before checkout, so two tabs opened at once share it', function () {
+    $key = session('cart.key');
+
+    expect($key)->toBeString()->and(checkout()->get('key'))->toBe($key)->and(checkout()->get('key'))->toBe($key);
+});
+
 test('when two requests race, the loser returns the winning order', function () {
     // A second connection commits the winner between this request's check and its insert.
     config(['database.connections.rival' => config('database.connections.pgsql')]);
@@ -300,7 +306,7 @@ test('ordering times start after the lead time and include a late night', functi
 
 test('the database refuses an order without a destination', function () {
     Order::query()->create([
-        'idempotency_key' => (string) Str::uuid(), 'type' => OrderType::Delivery, 'payment_method' => PaymentMethod::CashOnDelivery,
+        'token_hash' => Order::hashToken('a token'), 'type' => OrderType::Delivery, 'payment_method' => PaymentMethod::CashOnDelivery,
         'customer_name' => 'Sana', 'customer_phone' => '0300 0000000', 'subtotal' => 100, 'total' => 100,
     ]);
 })->throws(QueryException::class, 'orders_destination_check');

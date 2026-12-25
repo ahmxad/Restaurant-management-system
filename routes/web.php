@@ -3,6 +3,7 @@
 use App\Http\Controllers\MenuItemController;
 use App\Http\Controllers\OrderPlacedController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\TrackOrderController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
@@ -12,6 +13,7 @@ Route::get('menu/{category}/{item}', MenuItemController::class)->name('menu.item
 Route::livewire('cart', 'pages::cart')->name('cart');
 Route::livewire('checkout', 'pages::checkout')->name('checkout');
 Route::get('order-received', OrderPlacedController::class)->name('order.placed');
+Route::get('track/{token}', TrackOrderController::class)->whereUuid('token')->middleware('throttle:tracking')->name('order.track');
 Route::view('about', 'pages.about')->name('about');
 Route::get('gallery', [PageController::class, 'gallery'])->name('gallery');
 Route::view('contact', 'pages.contact')->name('contact');

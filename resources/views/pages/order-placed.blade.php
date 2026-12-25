@@ -1,8 +1,6 @@
 @use('App\Enums\OrderType')
 @inject('restaurant', 'App\Models\RestaurantSettings')
 
-@php($time = $order->scheduled_for?->timezone($restaurant->timezone))
-
 <x-layouts::public title="Order received">
     <x-site.page-header title="Order received">
         <p>Thank you, {{ $order->customer_name }}. Your order number is <strong class="font-semibold text-saffron-300">{{ $order->number() }}</strong>.</p>
@@ -23,7 +21,7 @@
                 </div>
                 <div>
                     <dt class="font-semibold">When</dt>
-                    <dd>{{ $time ? $time->format('l j F').', '.App\Services\OpeningSchedule::formatTime($time) : 'As soon as possible' }}</dd>
+                    <dd>{{ $order->scheduled_for ? $restaurant->formatDateTime($order->scheduled_for) : 'As soon as possible' }}</dd>
                 </div>
                 <div>
                     <dt class="font-semibold">Payment</dt>
@@ -35,6 +33,12 @@
                         <dd>{{ $order->note }}</dd>
                     </div>
                 @endif
+                <div>
+                    <dt class="font-semibold">Follow your order</dt>
+                    <dd>
+                        <a href="{{ route('order.track', $token) }}" class="underline underline-offset-4">Open the tracking page</a> and save its address. Anyone who has it can see how the order is going.
+                    </dd>
+                </div>
                 <div>
                     <dt class="font-semibold">Need to change something?</dt>
                     <dd>
@@ -49,18 +53,7 @@
 
             <section aria-labelledby="summary" class="self-start rounded-lg bg-parchment-200 p-6">
                 <h2 id="summary" class="font-display text-display-sm">What you ordered</h2>
-                <ul class="mt-5 grid gap-3 border-b border-coal-950/20 pb-5">
-                    @foreach ($order->items as $item)
-                        <li class="flex justify-between gap-6">
-                            <div>
-                                <p class="text-lg font-medium">{{ $item->quantity }} × {{ $item->name }}</p>
-                                <p class="text-ash-on-parchment">{{ collect([$item->variant_name])->concat($item->addOns->pluck('name'))->join(', ') }}</p>
-                            </div>
-                            <p class="text-lg tabular-nums">{{ $restaurant->formatMoney($item->total) }}</p>
-                        </li>
-                    @endforeach
-                </ul>
-                <x-site.totals :subtotal="$order->subtotal" :fee="$order->type === OrderType::Delivery ? $order->delivery_fee : null" :total="$order->total" class="mt-5" />
+                <x-site.order-items :$order class="mt-5" />
             </section>
         </div>
     </div>

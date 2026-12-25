@@ -15,6 +15,7 @@
             <li>Your name and phone number, and your address for a delivery.</li>
             <li>What you ordered, the price, the time and any note you add.</li>
         </ul>
+        <p>Your tracking link shows the dishes, the area or table and the last three digits of your phone number to anyone who has it. It never shows your name, address or note.</p>
         <p>Your cart is kept in the session until you order. A placed order stays in the database until the owner of this demonstration deletes it.</p>
 
         <h2>If you work here and have an account</h2>
