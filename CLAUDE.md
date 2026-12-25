@@ -15,7 +15,7 @@ Modular Laravel monolith for a **fictional** restaurant (ANGAAR — Desi Grill H
 
 ## Stack
 
-PHP 8.5, Laravel 13, Livewire 4, Flux UI (free edition only), Blade, Tailwind CSS 4, Vite, PostgreSQL 18, Fortify, Pest 5, Pint, Larastan. Laravel Reverb joins in Phase 6.
+PHP 8.5, Laravel 13, Livewire 4, Flux UI (free edition only), Blade, Tailwind CSS 4, Vite, PostgreSQL 18, Fortify, Laravel Reverb, Pest 5, Pint, Larastan.
 
 ## Commands
 

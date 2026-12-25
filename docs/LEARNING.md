@@ -135,7 +135,7 @@ Classes in `app/Actions` do one job, such as `CreateNewUser`. They match Rails s
 
 ## Queues
 
-`composer dev` also runs a queue worker. Queued jobs are like Active Job, stored here in the `jobs` table (similar to Solid Queue). The project has no jobs of its own yet.
+`composer dev` also runs a queue worker. Queued jobs are like Active Job, stored here in the `jobs` table (similar to Solid Queue). The only jobs so far are broadcasts.
 
 ## Testing with Pest
 
@@ -198,3 +198,24 @@ Rails projects often use the `aasm` or `state_machines` gem. Here the `OrderStat
 ## Console commands
 
 Classes in `app/Console/Commands` are found automatically and run with `php artisan`, like Rake tasks. `CreateOwner` asks its questions with `ask()` and `secret()`.
+
+## Broadcasting, Reverb and Echo
+
+This is Laravel's Action Cable:
+
+| Laravel | Rails |
+| --- | --- |
+| Reverb, the WebSocket server (`php artisan reverb:start`) | The Action Cable server |
+| Echo, the browser library | `@rails/actioncable` |
+| `routes/channels.php` | `subscribed` with `reject` in a channel class |
+| An event that implements `ShouldBroadcast` | `broadcast_refresh_to` in Turbo |
+
+`OrdersChanged::dispatch()` puts a job on the queue, and the worker sends it to Reverb. `ShouldDispatchAfterCommit` waits for the commit, like `after_commit`. `ShouldRescue` logs a failure instead of throwing it.
+
+A Livewire method listens with `#[On('echo-private:orders,OrdersChanged')]`. The board's method is empty, because every call renders the component again. This is the idea of Turbo's page refresh: send "something changed", not the change.
+
+**Watch out:** the worker and Reverb are long-running processes that keep old code in memory. Restart them after a deployment with `queue:restart` and `reverb:restart`.
+
+## Polling
+
+`wire:poll.15s` calls the component every 15 seconds, like a Turbo Frame that a Stimulus timer reloads. `keep-alive` keeps the pace when the tab is in the background.

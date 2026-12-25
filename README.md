@@ -8,13 +8,13 @@ A restaurant operating platform with a public ordering website, built as a modul
 
 ## Status
 
-Phases 0 to 5 are complete. The application has a brand identity, a public website with a searchable menu, dish pages and opening hours, staff sign-in with two-factor authentication and passkeys, and staff screens for the menu, photos, opening hours, closures, questions and restaurant details. Guests can order for delivery, pickup or their table and pay in cash, then follow the order through a private link. Owners and managers move orders through each step, cancel them with a reason and print them. The kitchen display, POS and other operations are planned and **not built yet**. See [PLAN.md](PLAN.md) for progress.
+Phases 0 to 6 are complete. The application has a brand identity, a public website with a searchable menu, dish pages and opening hours, staff sign-in with two-factor authentication and passkeys, and staff screens for the menu, photos, opening hours, closures, questions and restaurant details. Guests can order for delivery, pickup or their table and pay in cash, then follow the order through a private link. Owners and managers move orders through each step, cancel them with a reason and print them. The kitchen has a live board with timers, filters and an optional sound. The POS and other operations are planned and **not built yet**. See [PLAN.md](PLAN.md) for progress.
 
 ## Planned features
 
 - Public website, menu, cart and guest checkout for delivery, pickup and dine-in
 - Order management with secure public tracking
-- Real-time kitchen display and point of sale
+- Point of sale
 - Tables, reservations and table QR codes
 - Delivery dispatch
 - Inventory, recipes, suppliers and purchasing
@@ -31,6 +31,7 @@ Screenshots will be added when the main screens are finished.
 | --- | --- |
 | Backend | PHP 8.5, Laravel 13, Fortify |
 | Frontend | Livewire 4, Blade, Flux UI, Tailwind CSS 4, Vite |
+| Real time | Laravel Reverb, Laravel Echo |
 | Database | PostgreSQL 18 |
 | Quality | Pest 5, Pint, Larastan |
 
@@ -95,6 +96,15 @@ php artisan key:generate --env=testing
 
 `composer setup` installs dependencies, creates the application key, runs migrations, links public storage for menu photos and builds the frontend.
 
+Create the keys for real-time updates, then build again, because the browser code contains the public key:
+
+```shell
+php artisan reverb:install
+npm run build
+```
+
+Without this step everything works, but the kitchen board only updates every 15 seconds.
+
 Load the fictional restaurant, its menu, hours and questions:
 
 ```shell
@@ -113,9 +123,9 @@ php artisan owner:create
 composer dev
 ```
 
-This starts the development processes, including the web server, queue worker and Vite. Open <http://localhost:8000>. Use `localhost`, not `127.0.0.1`, because passkeys are tied to the configured address.
+This starts the development processes, including the web server, queue worker, Reverb and Vite. Open <http://localhost:8000>. Use `localhost`, not `127.0.0.1`, because passkeys are tied to the configured address.
 
-Laravel Reverb is added in Phase 6, so no WebSocket server is needed yet.
+Reverb listens on port 8080. In production, keep `php artisan reverb:start` and `php artisan queue:work` running with a process manager, and set `REVERB_HOST`, `REVERB_PORT` and `REVERB_SCHEME` to the public address.
 
 ### Demo accounts
 
@@ -125,7 +135,8 @@ Seeding creates one account per role, all with the password `password`. They are
 | --- | --- |
 | `owner@angaar.example` | All staff screens |
 | `manager@angaar.example` | All except restaurant details |
-| `kitchen@`, `cashier@`, `front_desk@`, `delivery@` and `inventory@angaar.example` | Dashboard only, until their phases are built |
+| `kitchen@angaar.example` | Kitchen board |
+| `cashier@`, `front_desk@`, `delivery@` and `inventory@angaar.example` | Dashboard only, until their phases are built |
 
 Public registration is closed. Mail is written to `storage/logs/laravel.log`, including the email verification link.
 

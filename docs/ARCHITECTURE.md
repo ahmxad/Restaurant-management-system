@@ -25,6 +25,7 @@ Browser ── HTTP ──> Laravel routes ──> Livewire pages / controllers
 | Styling | Tailwind CSS 4, Vite | Shipped with the starter kit |
 | Database | PostgreSQL 18 | Strong constraints, row locking, same engine in tests |
 | Authentication | Laravel Fortify | Login, password reset, email verification, two-factor, passkeys |
+| Real-time updates | Laravel Reverb with Echo | First-party, self-hosted, no paid service |
 | Queue, cache, sessions | Database driver | No extra service needed at this size |
 | Quality | Pest 5, Pint, Larastan level 7 | Tests, formatting and static analysis |
 
@@ -34,15 +35,17 @@ Browser ── HTTP ──> Laravel routes ──> Livewire pages / controllers
 | --- | --- |
 | `app/Actions` | Single-purpose business operations |
 | `app/Concerns` | Traits shared by models, or by Livewire forms |
+| `app/Events` | Broadcast events |
 | `app/Models` | Eloquent models |
 | `app/Providers` | Application bootstrapping, gates, Fortify views and rate limits |
 | `app/Services` | Opening schedule and image storage |
 | `resources/views/pages` | Full-page Livewire single-file components and auth views; staff screens are in `admin` |
 | `resources/views/layouts`, `components` | Shared Blade layouts and components |
 | `routes/web.php`, `routes/settings.php` | HTTP routes |
+| `routes/channels.php` | Who may listen to a broadcast channel |
 | `tests/Feature`, `tests/Unit` | Pest tests |
 
-Enums, policies, events, listeners, jobs and notifications go in Laravel's default folders when first needed.
+Policies, listeners, jobs and notifications go in Laravel's default folders when first needed.
 
 ## Database (Built)
 
@@ -98,6 +101,7 @@ The framework and authentication tables exist, plus restaurant settings, the men
 | `/admin/categories`, `/admin/dishes`, `/admin/extras` | Owner and manager: menu |
 | `/admin/hours`, `/admin/closures`, `/admin/questions` | Owner and manager: website content |
 | `/admin/orders`, `/admin/orders/{order}`, print view | Owner and manager: orders |
+| `/admin/kitchen` | Owner, manager and kitchen: cooking board |
 | `/admin/settings` | Owner: restaurant details |
 | `/settings/profile` | Signed in |
 | `/settings/appearance`, `/settings/security` | Signed in and verified; security also asks for the password again |
@@ -155,16 +159,17 @@ Image sources are in [IMAGE_CREDITS.md](IMAGE_CREDITS.md).
 
 Public registration is closed. `php artisan owner:create` makes an owner account. Every staff screen checks its gate in the route and again in the component on every request, so losing a role takes effect at once. `role` is not mass assignable.
 
-**Planned:** gates or policies on every later staff action, random tokens for QR links, rate limits on public forms, and private broadcast channels.
+**Planned:** gates or policies on every later staff action, random tokens for QR links, and rate limits on public forms.
 
 ## Roles
 
-**Built:** the `Role` enum, one role per account, and three gates in `AppServiceProvider`.
+**Built:** the `Role` enum, one role per account, and four gates in `AppServiceProvider`.
 
 | Gate | Allows | Roles |
 | --- | --- | --- |
 | `manage-content` | Menu, opening hours, closures, questions | Owner, manager |
 | `manage-orders` | Every order, with contact details | Owner, manager |
+| `work-kitchen` | Kitchen board, without contact details | Owner, manager, kitchen |
 | `manage-settings` | Restaurant details, currency, timezone | Owner |
 
 The other roles exist but have no screens yet. Each later phase adds its gate. The plan:
@@ -213,9 +218,15 @@ Pending → Confirmed or Rejected. Confirmed → Arrived → Completed. Pending 
 
 Stock changes only through append-only ledger entries, written in the same transaction as the stock level and with the ingredient row locked. The exact moment of deduction and the wastage rule for cancelled orders are decided and documented in Phase 10.
 
-## Broadcasting (Planned, Phase 6)
+## Kitchen board and broadcasting (Built)
 
-Laravel Reverb sends kitchen and order updates over private channels. Payloads carry only what the screen needs, and clients re-read state from the server after reconnecting. Polling is the fallback.
+- **Signal:** `PlaceOrder` and `ChangeOrderStatus` dispatch `OrdersChanged` after the transaction commits. It carries no data. A screen that receives it reads the orders from the server again, with its normal access check.
+- **Channel:** `orders` is private, and `routes/channels.php` allows the `work-kitchen` gate. The subscription route needs a verified sign-in. Reverb accepts pages from the host in `APP_URL` only.
+- **Delivery:** the queue worker sends the signal to Reverb, so guests never wait for it. If Reverb is down, the job fails and the order is still saved.
+- **Fallback:** `/admin/kitchen` also polls every 15 seconds. Without Reverb it is slower, not wrong, and after a disconnection the next poll corrects it. After 45 seconds without an answer it warns that it has stopped updating.
+- **Board:** new and cooking orders are sorted by the chosen time, or by the time they were placed. The kitchen can only start an order and mark it as ready. Tickets show dishes and the guest's note, but no name, phone number or address.
+- **Sound:** the browser makes the tone, so there is no audio file. It is off after every page load, because browsers allow sound only after a tap.
+- **Assets:** `resources/js/echo.js` loads only for accounts with the `work-kitchen` gate. Public pages do not carry it.
 
 ## Decision log
 
@@ -234,4 +245,6 @@ Laravel Reverb sends kitchen and order updates over private channels. Payloads c
 | The cart is in the session, not in a table | Guests have no account, and an abandoned cart cleans itself up |
 | The cart key is also the tracking token | One random secret does both jobs, and a repeated submission gets the same link |
 | A unique key stops duplicate orders, not a lock | The database decides, even with several web servers |
+| The broadcast is an empty signal | Nothing private can leak, and the database stays the only source of truth |
+| The board always polls, also with Reverb | One simple rule covers a lost connection, a stopped worker and a missing Reverb server |
 | CI runs a PostgreSQL service | Matches local tests |

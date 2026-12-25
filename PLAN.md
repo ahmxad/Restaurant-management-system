@@ -122,18 +122,20 @@ The original brief has a few forward dependencies. They are resolved like this:
 
 **Tests:** every valid and invalid transition, cancellation, history, token access, privacy masking, rate limits, staff authorization.
 
-## [ ] Phase 6 — Kitchen and real-time operations
+## [x] Phase 6 — Kitchen and real-time operations
 
 **Scope:** kitchen display with live updates.
 
 **Deliverables:** Laravel Reverb and Echo; private channels; touch-friendly kitchen board with timers, filters and status controls; optional sound; reconnection and polling fallback.
 
 **Acceptance criteria**
-- [ ] New orders appear without a refresh
-- [ ] Unauthorized users cannot subscribe
-- [ ] Payloads contain no private customer data
-- [ ] State is correct after a disconnection, and polling works without Reverb
-- [ ] Sound starts only after a user action and can be turned off
+- [x] New orders appear without a refresh
+- [x] Unauthorized users cannot subscribe
+- [x] Payloads contain no private customer data
+- [x] State is correct after a disconnection, and polling works without Reverb
+- [x] Sound starts only after a user action and can be turned off
+
+**Notes:** the broadcast is an empty signal, and every screen reads its orders from the server again. The board also polls every 15 seconds, so it needs no separate recovery after a disconnection. The kitchen moves orders to preparing and ready only. The order list of managers is live too; the public tracking page still refreshes with its button. Reverb needs a queue worker.
 
 **Tests:** channel authorization, broadcast payloads, kitchen permissions, board filters, transitions from the board.
 
