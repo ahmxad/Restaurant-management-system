@@ -87,19 +87,21 @@ The original brief has a few forward dependencies. They are resolved like this:
 
 **Tests:** category and item CRUD, variant and add-on pricing, role restrictions, upload validation, seeder production guard.
 
-## [ ] Phase 4 — Cart and checkout
+## [x] Phase 4 — Cart and checkout
 
 **Scope:** guest ordering from cart to created order.
 
 **Deliverables:** cart that survives refreshes; delivery, pickup and dine-in checkout; delivery zones and fees; basic tables; scheduling; payment-method abstraction with cash methods; order creation with snapshots, order numbers and idempotency.
 
 **Acceptance criteria**
-- [ ] A guest can place a complete order of each type
-- [ ] All prices and totals are calculated on the server
-- [ ] Repeated or concurrent submissions create one order
-- [ ] Item, variant, add-on and price details are snapshotted
-- [ ] Invalid slots, closed hours and unavailable items are rejected with clear messages
-- [ ] A failed checkout leaves no partial data
+- [x] A guest can place a complete order of each type
+- [x] All prices and totals are calculated on the server
+- [x] Repeated or concurrent submissions create one order
+- [x] Item, variant, add-on and price details are snapshotted
+- [x] Invalid slots, closed hours and unavailable items are rejected with clear messages
+- [x] A failed checkout leaves no partial data
+
+**Notes:** delivery zones and tables are seeded; their admin screens come in Phases 9 and 8, as planned. Ordering times are every 30 minutes, from 30 minutes ahead until two days ahead. A cart accepts up to 20 of a dish. The payment method follows from the order type, because cash is the only choice. Orders have no status yet; Phase 5 adds it.
 
 **Tests:** pricing, invalid variants and add-ons, quantities, zone fees and minimums, time slots, duplicate submissions, snapshots, order numbers.
 

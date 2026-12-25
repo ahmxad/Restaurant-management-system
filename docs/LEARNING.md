@@ -173,6 +173,18 @@ A **policy** is a class of rules about one record, like a Pundit policy. The pro
 
 `DB::transaction(fn () => ...)` is `ActiveRecord::Base.transaction`, and `lockForUpdate()` is `.lock`. `SaveMenuItem` uses both, so two managers who save the same dish cannot mix their sizes.
 
+`PlaceOrder` has no row to lock, because the order does not exist yet. It relies on a unique index and catches `UniqueConstraintViolationException`, which is `ActiveRecord::RecordNotUnique`. This is the safe version of `find_or_create_by`.
+
+## Session
+
+`session('cart.lines')` reads and `session(['cart.lines' => ...])` writes, like Rails' `session[:cart]`. Dots reach into nested arrays. The data is stored in the `sessions` table, and the browser only gets a cookie with the ID. `Cart` is the only class that touches these keys.
+
+## Events between components
+
+`$this->dispatch('cart-updated', count: 2)` sends a browser event. The header listens with Alpine's `x-on:cart-updated.window`, so the count changes without a reload. Stimulus does the same with `dispatch` and `data-action`.
+
+**Watch out:** a Livewire component already has its own `$slots` property. A computed property with that name is silently hidden, so pick another one.
+
 ## Console commands
 
 Classes in `app/Console/Commands` are found automatically and run with `php artisan`, like Rake tasks. `CreateOwner` asks its questions with `ask()` and `secret()`.

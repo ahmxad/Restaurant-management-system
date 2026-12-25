@@ -46,7 +46,7 @@ Enums, policies, events, listeners, jobs and notifications go in Laravel's defau
 
 ## Database (Built)
 
-The framework and authentication tables exist, plus restaurant settings, the menu, opening hours, closures and questions.
+The framework and authentication tables exist, plus restaurant settings, the menu, opening hours, closures, questions, delivery zones, tables and orders.
 
 | Table | Purpose | Key constraints |
 | --- | --- | --- |
@@ -62,12 +62,16 @@ The framework and authentication tables exist, plus restaurant settings, the men
 | `opening_hours` | Weekly hours | A weekday without a row is closed |
 | `holiday_closures` | Whole days closed | Ends on or after it starts |
 | `faqs` | Questions and answers | |
+| `delivery_zones` | Areas with a fee and a minimum order | Unique name; amounts never negative |
+| `dining_tables` | Tables guests can order to | Unique name; at least one seat |
+| `orders` | Placed orders with copied names and amounts | Unique `idempotency_key`; total equals subtotal plus fee; delivery needs an area and address, dine-in needs a table |
+| `order_items`, `order_item_add_ons` | Copied dishes, sizes, extras and prices | Deleted with the order; links to the menu become null when a dish is deleted |
 | `sessions` | Login sessions | Indexed `user_id`, `last_activity` |
 | `password_reset_tokens` | Password reset | Primary key `email` |
 | `cache`, `cache_locks` | Cache store | |
 | `jobs`, `job_batches`, `failed_jobs` | Queue | |
 
-`User` has many passkeys. There are no other relationships yet.
+`User` has many passkeys. `Order` has many items, and an item has many add-ons.
 
 ### Databases and access
 
@@ -83,6 +87,8 @@ The framework and authentication tables exist, plus restaurant settings, the men
 | `/` | Public home page |
 | `/menu`, `/menu/{category}` | Menu with search and filters (Livewire) |
 | `/menu/{category}/{item}` | Dish page |
+| `/cart`, `/checkout` | Guest ordering (Livewire) |
+| `/order-received` | Confirmation, only for the browser that placed the order |
 | `/about`, `/gallery`, `/contact`, `/questions`, `/privacy`, `/terms` | Public information pages |
 | `/design-system` | Developer reference; returns 404 in production |
 | `/login`, password reset, two-factor and passkey routes | Guests, through Fortify |
@@ -130,9 +136,19 @@ The framework and authentication tables exist, plus restaurant settings, the men
 
 Image sources are in [IMAGE_CREDITS.md](IMAGE_CREDITS.md).
 
+## Cart and checkout (Built)
+
+- **Cart:** the session keeps variant IDs, add-on IDs and quantities, never prices. A menu change shows in the cart at once.
+- **Pricing:** `OrderPricing` turns those IDs into priced `OrderLine` objects. `OrderLine::problem()` explains why a line cannot be ordered. The POS will use the same classes.
+- **Placing:** `PlaceOrder` checks opening hours, time, dishes, area and table again, then writes the order in one transaction.
+- **Changed prices:** the server remembers the total it showed. If the total differs when the guest submits, the order is refused and the new total is shown.
+- **One order per cart:** each cart has a random key with a unique constraint. A repeated or simultaneous submission returns the first order.
+- **Times:** `OpeningSchedule::slots()` lists them from the opening hours and closures. Orders store UTC, and an empty time means as soon as possible.
+- **Order number:** 1000 plus the ID. It is for speaking aloud and never gives access.
+
 ## Security boundaries
 
-**Built:** CSRF protection, hashed passwords, and rate limits on login, two-factor and passkeys. In production, destructive database commands are blocked and passwords must be strong.
+**Built:** CSRF protection, hashed passwords, and rate limits on login, two-factor, passkeys and checkout. In production, destructive database commands are blocked and passwords must be strong.
 
 Public registration is closed. `php artisan owner:create` makes an owner account. Every staff screen checks its gate in the route and again in the component on every request, so losing a role takes effect at once. `role` is not mass assignable.
 
@@ -159,12 +175,12 @@ The other roles exist but have no screens yet. Each later phase adds its gate. T
 | Delivery | Own assigned deliveries |
 | Inventory | Stock, suppliers, purchasing |
 
-## Money and pricing (Storage built, totals planned for Phase 4)
+## Money and pricing (Built, except discounts and tax)
 
 - Amounts are stored as integers in the smallest currency unit. For PKR, 100 rupees is `10000`.
-- One server-side pricing component serves both checkout and POS.
-- Order lines keep a snapshot of names, prices, add-ons, fees and discounts.
-- Tax is configurable and defaults to zero.
+- `OrderPricing` prices orders on the server for checkout, and later for the POS.
+- Orders keep a snapshot of names, prices, add-ons and the delivery fee. Discounts come with the POS in Phase 7.
+- No tax is charged. A configurable rate, zero by default, is planned.
 
 ## Order lifecycle (Planned, Phase 5)
 
@@ -205,4 +221,6 @@ Laravel Reverb sends kitchen and order updates over private channels. Payloads c
 | Images are resized with PHP's GD extension | Two widths need a few lines; Laravel's image API would add the Intervention Image package |
 | Menu search uses `ILIKE` | The menu is small; add full-text search only if it grows |
 | Native `<dialog>` for the phone menu | Focus trapping and Escape need no library |
+| The cart is in the session, not in a table | Guests have no account, and an abandoned cart cleans itself up |
+| A unique key stops duplicate orders, not a lock | The database decides, even with several web servers |
 | CI runs a PostgreSQL service | Matches local tests |
