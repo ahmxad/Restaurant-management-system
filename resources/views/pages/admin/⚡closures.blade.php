@@ -94,7 +94,7 @@ new #[Title('Closures')] class extends Component {
                 <flux:table.column>Reason</flux:table.column>
                 <flux:table.column>First day</flux:table.column>
                 <flux:table.column>Last day</flux:table.column>
-                <flux:table.column><span class="sr-only">Actions</span></flux:table.column>
+                <flux:table.column align="end">Actions</flux:table.column>
             </flux:table.columns>
             <flux:table.rows>
                 @foreach ($this->closures as $closure)

@@ -104,7 +104,7 @@ new #[Title('Dishes')] class extends Component {
                     @if ($search === '')
                         <flux:table.column>Order</flux:table.column>
                     @endif
-                    <flux:table.column><span class="sr-only">Actions</span></flux:table.column>
+                    <flux:table.column align="end">Actions</flux:table.column>
                 </flux:table.columns>
                 <flux:table.rows>
                     @foreach ($this->dishes as $dish)

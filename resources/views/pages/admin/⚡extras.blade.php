@@ -120,7 +120,7 @@ new #[Title('Extras')] class extends Component {
                 <flux:table.column>Rule</flux:table.column>
                 <flux:table.column>Extras</flux:table.column>
                 <flux:table.column>Dishes</flux:table.column>
-                <flux:table.column><span class="sr-only">Actions</span></flux:table.column>
+                <flux:table.column align="end">Actions</flux:table.column>
             </flux:table.columns>
             <flux:table.rows>
                 @foreach ($this->groups as $group)

@@ -213,7 +213,7 @@ new class extends Component {
 
             <flux:error name="groupIds" />
             @if ($this->groups->except($groupIds)->isNotEmpty())
-                <flux:select wire:model.live="groupToAdd" label="Add a group" class="mt-4">
+                <flux:select wire:model.live="groupToAdd" label="Add a group" :field:class="'mt-4'">
                     <flux:select.option value="">Choose a group</flux:select.option>
                     @foreach ($this->groups->except($groupIds) as $group)
                         <flux:select.option value="{{ $group->id }}">{{ $group->name }}</flux:select.option>
