@@ -2,10 +2,11 @@
 
 use App\Enums\Role;
 use App\Models\MenuItem;
+use App\Models\Order;
 use App\Models\User;
 use Livewire\Livewire;
 
-$contentScreens = ['categories', 'dishes', 'dishes.create', 'extras', 'hours', 'closures', 'questions'];
+$contentScreens = ['categories', 'dishes', 'dishes.create', 'extras', 'hours', 'closures', 'questions', 'orders'];
 
 test('guests are sent to the login page', function (string $screen) {
     $this->get(route("admin.{$screen}"))->assertRedirect(route('login'));
@@ -34,11 +35,16 @@ test('other accounts are refused by the page and by the component', function (?R
 
     $this->get(route('admin.dishes.edit', MenuItem::factory()->create()))->assertForbidden();
 
-    foreach (['categories', 'dishes', 'dish-form', 'extras', 'hours', 'closures', 'questions', 'settings'] as $component) {
+    $order = Order::factory()->create();
+    $this->get(route('admin.orders.show', $order))->assertForbidden();
+    $this->get(route('admin.orders.print', $order))->assertForbidden();
+    Livewire::test('pages::admin.order', ['order' => $order])->assertForbidden();
+
+    foreach (['categories', 'dishes', 'dish-form', 'extras', 'hours', 'closures', 'questions', 'orders', 'settings'] as $component) {
         Livewire::test("pages::admin.{$component}")->assertForbidden();
     }
 
-    $this->get(route('dashboard'))->assertOk()->assertDontSee(route('admin.dishes'));
+    $this->get(route('dashboard'))->assertOk()->assertDontSee(route('admin.dishes'))->assertDontSee(route('admin.orders'));
 })->with([null, Role::Kitchen, Role::Cashier, Role::FrontDesk, Role::Delivery, Role::Inventory]);
 
 test('an account that loses its role cannot finish an action on an open page', function () {
