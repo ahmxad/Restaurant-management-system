@@ -8,7 +8,7 @@ A restaurant operating platform with a public ordering website, built as a modul
 
 ## Status
 
-Phases 0 to 4 are complete. The application has a brand identity, a public website with a searchable menu, dish pages and opening hours, staff sign-in with two-factor authentication and passkeys, and staff screens for the menu, photos, opening hours, closures, questions and restaurant details. Guests can order for delivery, pickup or their table and pay in cash. Staff screens for orders, the kitchen and other operations are planned and **not built yet**. See [PLAN.md](PLAN.md) for progress.
+Phases 0 to 5 are complete. The application has a brand identity, a public website with a searchable menu, dish pages and opening hours, staff sign-in with two-factor authentication and passkeys, and staff screens for the menu, photos, opening hours, closures, questions and restaurant details. Guests can order for delivery, pickup or their table and pay in cash, then follow the order through a private link. Owners and managers move orders through each step, cancel them with a reason and print them. The kitchen display, POS and other operations are planned and **not built yet**. See [PLAN.md](PLAN.md) for progress.
 
 ## Planned features
 

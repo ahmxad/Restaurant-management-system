@@ -185,6 +185,16 @@ A **policy** is a class of rules about one record, like a Pundit policy. The pro
 
 **Watch out:** a Livewire component already has its own `$slots` property. A computed property with that name is silently hidden, so pick another one.
 
+`ChangeOrderStatus` locks the order and then reads its status again. The copy a page loaded may be old.
+
+## State machines with enums
+
+Rails projects often use the `aasm` or `state_machines` gem. Here the `OrderStatus` enum answers `forward()` and `canBecome()`, and one action applies the change. PHP's `match` must cover every case, so Larastan complains when a new status is forgotten.
+
+## Named rate limiters
+
+`RateLimiter::for('tracking', ...)` in `AppServiceProvider` defines a limit, and `throttle:tracking` puts it on a route. In Rails this is `rate_limit to: 30, within: 1.minute` in a controller.
+
 ## Console commands
 
 Classes in `app/Console/Commands` are found automatically and run with `php artisan`, like Rake tasks. `CreateOwner` asks its questions with `ask()` and `secret()`.

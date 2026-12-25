@@ -64,14 +64,15 @@ The framework and authentication tables exist, plus restaurant settings, the men
 | `faqs` | Questions and answers | |
 | `delivery_zones` | Areas with a fee and a minimum order | Unique name; amounts never negative |
 | `dining_tables` | Tables guests can order to | Unique name; at least one seat |
-| `orders` | Placed orders with copied names and amounts | Unique `idempotency_key`; total equals subtotal plus fee; delivery needs an area and address, dine-in needs a table |
+| `orders` | Placed orders with copied names and amounts | Unique `token_hash`; total equals subtotal plus fee; delivery needs an area and address, dine-in needs a table |
+| `order_status_changes` | History of each order | Only cancellations have a reason, and they must have one |
 | `order_items`, `order_item_add_ons` | Copied dishes, sizes, extras and prices | Deleted with the order; links to the menu become null when a dish is deleted |
 | `sessions` | Login sessions | Indexed `user_id`, `last_activity` |
 | `password_reset_tokens` | Password reset | Primary key `email` |
 | `cache`, `cache_locks` | Cache store | |
 | `jobs`, `job_batches`, `failed_jobs` | Queue | |
 
-`User` has many passkeys. `Order` has many items, and an item has many add-ons.
+`User` has many passkeys. `Order` has many items and status changes, and an item has many add-ons.
 
 ### Databases and access
 
@@ -89,12 +90,14 @@ The framework and authentication tables exist, plus restaurant settings, the men
 | `/menu/{category}/{item}` | Dish page |
 | `/cart`, `/checkout` | Guest ordering (Livewire) |
 | `/order-received` | Confirmation, only for the browser that placed the order |
+| `/track/{token}` | Order tracking for anyone with the link; rate limited |
 | `/about`, `/gallery`, `/contact`, `/questions`, `/privacy`, `/terms` | Public information pages |
 | `/design-system` | Developer reference; returns 404 in production |
 | `/login`, password reset, two-factor and passkey routes | Guests, through Fortify |
 | `/dashboard` | Signed in with a verified email |
 | `/admin/categories`, `/admin/dishes`, `/admin/extras` | Owner and manager: menu |
 | `/admin/hours`, `/admin/closures`, `/admin/questions` | Owner and manager: website content |
+| `/admin/orders`, `/admin/orders/{order}`, print view | Owner and manager: orders |
 | `/admin/settings` | Owner: restaurant details |
 | `/settings/profile` | Signed in |
 | `/settings/appearance`, `/settings/security` | Signed in and verified; security also asks for the password again |
@@ -142,25 +145,26 @@ Image sources are in [IMAGE_CREDITS.md](IMAGE_CREDITS.md).
 - **Pricing:** `OrderPricing` turns those IDs into priced `OrderLine` objects. `OrderLine::problem()` explains why a line cannot be ordered. The POS will use the same classes.
 - **Placing:** `PlaceOrder` checks opening hours, time, dishes, area and table again, then writes the order in one transaction.
 - **Changed prices:** the server remembers the total it showed. If the total differs when the guest submits, the order is refused and the new total is shown.
-- **One order per cart:** each cart has a random key with a unique constraint. A repeated or simultaneous submission returns the first order.
+- **One order per cart:** each cart has a random key, and the hash of it is unique in `orders`. A repeated or simultaneous submission returns the first order.
 - **Times:** `OpeningSchedule::slots()` lists them from the opening hours and closures. Orders store UTC, and an empty time means as soon as possible.
 - **Order number:** 1000 plus the ID. It is for speaking aloud and never gives access.
 
 ## Security boundaries
 
-**Built:** CSRF protection, hashed passwords, and rate limits on login, two-factor, passkeys and checkout. In production, destructive database commands are blocked and passwords must be strong.
+**Built:** CSRF protection, hashed passwords, and rate limits on login, two-factor, passkeys, checkout and tracking. In production, destructive database commands are blocked and passwords must be strong.
 
 Public registration is closed. `php artisan owner:create` makes an owner account. Every staff screen checks its gate in the route and again in the component on every request, so losing a role takes effect at once. `role` is not mass assignable.
 
-**Planned:** gates or policies on every later staff action, random tokens for tracking and QR links, rate limits on public forms, and private broadcast channels.
+**Planned:** gates or policies on every later staff action, random tokens for QR links, rate limits on public forms, and private broadcast channels.
 
 ## Roles
 
-**Built:** the `Role` enum, one role per account, and two gates in `AppServiceProvider`.
+**Built:** the `Role` enum, one role per account, and three gates in `AppServiceProvider`.
 
 | Gate | Allows | Roles |
 | --- | --- | --- |
 | `manage-content` | Menu, opening hours, closures, questions | Owner, manager |
+| `manage-orders` | Every order, with contact details | Owner, manager |
 | `manage-settings` | Restaurant details, currency, timezone | Owner |
 
 The other roles exist but have no screens yet. Each later phase adds its gate. The plan:
@@ -182,7 +186,7 @@ The other roles exist but have no screens yet. Each later phase adds its gate. T
 - Orders keep a snapshot of names, prices, add-ons and the delivery fee. Discounts come with the POS in Phase 7.
 - No tax is charged. A configurable rate, zero by default, is planned.
 
-## Order lifecycle (Planned, Phase 5)
+## Order lifecycle (Built)
 
 | From | Allowed next status |
 | --- | --- |
@@ -193,7 +197,13 @@ The other roles exist but have no screens yet. Each later phase adds its gate. T
 | Out for delivery | Completed, Cancelled |
 | Completed, Cancelled | None |
 
-One component owns these rules. Every change records the time and responsible user, and cancellation needs a reason. Payment status is separate from order status.
+- **Rules** are in the `OrderStatus` enum. `ChangeOrderStatus` is the only code that applies them. It locks the order, and `status` is not mass assignable.
+- **History:** each change adds a row with the time, the person and their name at that moment. A cancellation needs a reason, which only staff see. The time an order was placed is its own `created_at`.
+- **Staff screens:** `/admin/orders` starts with open orders and searches by number, name or phone. The print view is plain and narrow, so it suits a receipt printer.
+- **Tracking:** `/track/{token}` uses the cart's random key. The database stores only its SHA-256 hash, so the link cannot be shown again after the guest's session ends.
+- **Tracking privacy:** the page shows the area and the last three digits of the phone number, never the name, address, note, staff names or cancellation reason. It allows 30 requests a minute from one address, asks search engines not to index it, and sends no referrer.
+
+Payment status will be separate from order status and comes with the POS in Phase 7.
 
 ## Reservation lifecycle (Planned, Phase 8)
 
@@ -222,5 +232,6 @@ Laravel Reverb sends kitchen and order updates over private channels. Payloads c
 | Menu search uses `ILIKE` | The menu is small; add full-text search only if it grows |
 | Native `<dialog>` for the phone menu | Focus trapping and Escape need no library |
 | The cart is in the session, not in a table | Guests have no account, and an abandoned cart cleans itself up |
+| The cart key is also the tracking token | One random secret does both jobs, and a repeated submission gets the same link |
 | A unique key stops duplicate orders, not a lock | The database decides, even with several web servers |
 | CI runs a PostgreSQL service | Matches local tests |

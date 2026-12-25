@@ -101,22 +101,24 @@ The original brief has a few forward dependencies. They are resolved like this:
 - [x] Invalid slots, closed hours and unavailable items are rejected with clear messages
 - [x] A failed checkout leaves no partial data
 
-**Notes:** delivery zones and tables are seeded; their admin screens come in Phases 9 and 8, as planned. Ordering times are every 30 minutes, from 30 minutes ahead until two days ahead. A cart accepts up to 20 of a dish. The payment method follows from the order type, because cash is the only choice. Orders have no status yet; Phase 5 adds it.
+**Notes:** delivery zones and tables are seeded; their admin screens come in Phases 9 and 8, as planned. Ordering times are every 30 minutes, from 30 minutes ahead until two days ahead. A cart accepts up to 20 of a dish. The payment method follows from the order type, because cash is the only choice.
 
 **Tests:** pricing, invalid variants and add-ons, quantities, zone fees and minimums, time slots, duplicate submissions, snapshots, order numbers.
 
-## [ ] Phase 5 — Order management and tracking
+## [x] Phase 5 — Order management and tracking
 
 **Scope:** order lifecycle, administration and public tracking.
 
 **Deliverables:** transition rules in one place; status history; cancellation with reason; order list with search and filters; order detail and print view; public tracking page.
 
 **Acceptance criteria**
-- [ ] Only valid transitions are accepted, including delivery-only statuses
-- [ ] Every transition records time and responsible user
-- [ ] Tracking tokens are random and stored hashed
-- [ ] Tracking never exposes full phone numbers or addresses
-- [ ] Tracking is rate limited
+- [x] Only valid transitions are accepted, including delivery-only statuses
+- [x] Every transition records time and responsible user
+- [x] Tracking tokens are random and stored hashed
+- [x] Tracking never exposes full phone numbers or addresses
+- [x] Tracking is rate limited
+
+**Notes:** the cart's random key is also the tracking token, so one secret does both jobs and only its hash is stored. Owner and manager handle orders for now; the kitchen gets its board in Phase 6 and the cashier the POS in Phase 7. The tracking page refreshes with a button; live updates start in Phase 6. A cancellation reason is visible to staff only.
 
 **Tests:** every valid and invalid transition, cancellation, history, token access, privacy masking, rate limits, staff authorization.
 
