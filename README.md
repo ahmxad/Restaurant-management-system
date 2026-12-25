@@ -8,7 +8,7 @@ A restaurant operating platform with a public ordering website, built as a modul
 
 ## Status
 
-Phase 0 (environment and foundation) is complete. The application currently contains the Laravel Livewire starter kit: sign-in, profile, two-factor authentication and passkeys. Restaurant features are planned and **not built yet**. See [PLAN.md](PLAN.md) for progress.
+Phases 0 and 1 are complete. The application has a brand identity, a public home page, restaurant settings, and staff sign-in with two-factor authentication and passkeys. Menu, ordering and operations are planned and **not built yet**. See [PLAN.md](PLAN.md) for progress.
 
 ## Planned features
 
@@ -23,7 +23,7 @@ Phase 0 (environment and foundation) is complete. The application currently cont
 
 ## Screenshots
 
-Screenshots will be added when the first restaurant screens exist.
+Screenshots will be added when the main screens are finished.
 
 ## Technology
 
@@ -95,6 +95,12 @@ php artisan key:generate --env=testing
 
 `composer setup` installs dependencies, creates the application key, runs migrations and builds the frontend.
 
+Load the fictional restaurant's details:
+
+```shell
+php artisan db:seed
+```
+
 ## Development
 
 ```shell
@@ -107,7 +113,11 @@ Laravel Reverb is added in Phase 6, so no WebSocket server is needed yet.
 
 ### Demo accounts
 
-There are none yet. Local-only staff accounts arrive with roles in Phase 3. Until then, register an account at `/register`. Mail is written to `storage/logs/laravel.log`, including the email verification link.
+Seeding creates one local account: `test@example.com` with the password `password`. It is not created in other environments. Staff accounts with roles arrive in Phase 3. You can also register at `/register`. Mail is written to `storage/logs/laravel.log`, including the email verification link.
+
+### Design reference
+
+Open `/design-system` to see every token and component. The page is closed in production.
 
 ### AI assistance
 
@@ -139,6 +149,7 @@ Tests use the separate `angaar_test` database and rebuild its tables.
 
 - [PLAN.md](PLAN.md): roadmap and acceptance criteria
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): design and decisions
+- [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md): photo sources and license
 - [docs/LEARNING.md](docs/LEARNING.md): Laravel concepts for Rails developers
 
 ## Future improvements

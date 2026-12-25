@@ -35,6 +35,7 @@ PHP 8.5, Laravel 13, Livewire 4, Flux UI (free edition only), Blade, Tailwind CS
 
 - Follow Laravel conventions. Keep Livewire components and controllers thin; put business rules in `app/Actions` or a focused service.
 - Pages are Livewire single-file components in `resources/views/pages` (the starter kit's convention).
+- Public pages use `x-layouts::public` and `x-site.*`; forms and staff screens use Flux. Use the tokens in `resources/css/app.css` and check `/design-system` before adding a component.
 - Use backed enums for statuses and roles. One component owns each set of status transitions.
 - Money is an integer in the smallest currency unit (100 PKR = `10000` paisa). Never use floats for money.
 - Prices, discounts, fees and totals are always calculated on the server.
@@ -61,6 +62,7 @@ PHP 8.5, Laravel 13, Livewire 4, Flux UI (free edition only), Blade, Tailwind CS
 
 - `PLAN.md`: phases, acceptance criteria and progress. Update it after every phase.
 - `docs/ARCHITECTURE.md`: what is built and the agreed design. Keep it in step with the code.
+- `docs/IMAGE_CREDITS.md`: photo sources. Check the license and add a row before using an image.
 - `docs/LEARNING.md`: Laravel concepts explained for a Rails developer. Add each new concept when it is first used.
 - `README.md`: setup and overview.
 

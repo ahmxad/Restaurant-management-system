@@ -35,18 +35,20 @@ The original brief has a few forward dependencies. They are resolved like this:
 
 **Tests:** starter kit suite plus the test-database isolation test.
 
-## [ ] Phase 1 — Brand identity and design system
+## [x] Phase 1 — Brand identity and design system
 
 **Scope:** visual foundation and the public website shell.
 
 **Deliverables:** design tokens (colour, type, spacing, radii, shadows); buttons, forms, cards, badges, dialogs and navigation; public layout with header, mobile navigation and footer; settings storage for restaurant identity; fictional-business disclosure in the footer.
 
 **Acceptance criteria**
-- [ ] Distinctive, cohesive identity that does not look like the starter kit
-- [ ] Responsive from small phones to desktop
-- [ ] Tokens and components are reused, not duplicated
-- [ ] Keyboard, focus, contrast and reduced motion meet WCAG 2.2 AA
-- [ ] Restaurant name and contact details come from settings
+- [x] Distinctive, cohesive identity that does not look like the starter kit
+- [x] Responsive from small phones to desktop
+- [x] Tokens and components are reused, not duplicated
+- [x] Keyboard, focus, contrast and reduced motion meet WCAG 2.2 AA
+- [x] Restaurant name and contact details come from settings
+
+**Notes:** the home page is a first version built on the shell; Phase 2 completes it with the menu and opening hours. Settings change through the database until Phase 3 adds a screen.
 
 **Tests:** layout rendering, settings fallback and update, disclosure present.
 
@@ -70,7 +72,7 @@ The original brief has a few forward dependencies. They are resolved like this:
 
 **Scope:** administration shell, roles and menu administration.
 
-**Deliverables:** role enum and policies; admin layout; management of categories, items, variants, add-on groups, images, schedules, sold-out state and ordering; local-only demo accounts guarded against production.
+**Deliverables:** role enum and policies; admin layout; management of categories, items, variants, add-on groups, images, schedules, sold-out state and ordering; restaurant settings screen with logo upload; local-only demo accounts guarded against production.
 
 **Acceptance criteria**
 - [ ] Authorized staff can manage all menu content

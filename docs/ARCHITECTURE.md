@@ -44,12 +44,13 @@ Enums, policies, events, listeners, jobs and notifications go in Laravel's defau
 
 ## Database (Built)
 
-Only the framework and authentication tables exist.
+The framework and authentication tables exist, plus restaurant settings.
 
 | Table | Purpose | Key constraints |
 | --- | --- | --- |
 | `users` | Accounts, including two-factor columns | Unique `email` |
 | `passkeys` | WebAuthn credentials | `user_id` → `users` with cascade delete; unique `credential_id` |
+| `restaurant_settings` | Name, tagline, description, address, phone, email | One row only, enforced by a unique index on a constant |
 | `sessions` | Login sessions | Indexed `user_id`, `last_activity` |
 | `password_reset_tokens` | Password reset | Primary key `email` |
 | `cache`, `cache_locks` | Cache store | |
@@ -68,12 +69,29 @@ Only the framework and authentication tables exist.
 
 | Route | Access |
 | --- | --- |
-| `/` | Public (starter kit welcome page until Phase 1) |
+| `/` | Public home page |
+| `/design-system` | Developer reference; returns 404 in production |
 | `/login`, `/register`, password reset, two-factor and passkey routes | Guests, through Fortify |
 | `/dashboard` | Signed in with a verified email |
 | `/settings/profile` | Signed in |
 | `/settings/appearance`, `/settings/security` | Signed in and verified; security also asks for the password again |
 | `/up` | Health check |
+
+## Restaurant settings (Built)
+
+`RestaurantSettings` is bound as a scoped service, so every view that injects it shares one query per request. With no saved row it falls back to `APP_NAME` and leaves the other details out. The seeder creates the demo restaurant and never overwrites saved values.
+
+## Design system (Built)
+
+- **Tokens:** `resources/css/app.css`, in the Tailwind `@theme` block. Coal and parchment are grounds, saffron is the action colour, chilli is for focus and rare emphasis.
+- **Grounds:** `ground-coal`, `ground-parchment` and `ground-saffron` set the background, text and focus colours together.
+- **Type:** Rakkas for display, Anek Latin for everything else. Both are served locally.
+- **Public pages:** `x-layouts::public` with the `x-site.*` components. They have one fixed look.
+- **Forms and staff screens:** Flux. It reads the same tokens, and its zinc, red and amber shades are tuned to the brand and to AA contrast. Light and dark modes follow the user.
+- **Motion:** one entrance on page load and small hover changes. Reduced motion switches both off.
+- **Reference:** `/design-system` shows every token and component.
+
+Image sources are in [IMAGE_CREDITS.md](IMAGE_CREDITS.md).
 
 ## Security boundaries
 
@@ -135,4 +153,6 @@ Laravel Reverb sends kitchen and order updates over private channels. Payloads c
 | Starter kit's single-file Livewire components | Follow the official default instead of a custom structure |
 | Boost's `.mcp.json`, `boost.json` and `.claude/` stay untracked | They are generated; `CLAUDE.md` is tracked because it holds project rules |
 | Larastan runs with a 1 GB memory limit | PHP's 128 MB default is too low for it |
+| Settings use one typed row, not key-value pairs | Columns give types, validation and simple queries |
+| Native `<dialog>` for the phone menu | Focus trapping and Escape need no library |
 | CI runs a PostgreSQL service | Matches local tests |

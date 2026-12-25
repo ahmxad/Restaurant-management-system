@@ -70,6 +70,17 @@ Middleware wraps a request, like Rack middleware, but it is attached to individu
 
 Laravel's ERB. `{{ $name }}` prints escaped output, and `{!! $html !!}` prints raw output, so avoid it with user input. `@if` and `@foreach` are directives. `<x-app-logo />` renders a component from `resources/views/components`, similar to a ViewComponent.
 
+### Layouts, props and slots
+
+- `<x-layouts::public>` wraps a page. Its `{{ $slot }}` is Rails' `yield`.
+- `@props(['variant' => 'primary'])` declares a component's inputs and defaults, like React props.
+- `$attributes->class([...])` merges the caller's classes with the component's own, so `<x-site.button class="mt-4">` works.
+- A colon passes PHP instead of text: `:name="$photo"`. `:$links` is short for `:links="$links"`.
+
+## Seeders
+
+`database/seeders` is `db/seeds.rb` split into classes. `php artisan db:seed` runs `DatabaseSeeder`, which calls the others. Ours can run twice safely, and it creates the test account only in the local environment.
+
 ## Livewire
 
 A Livewire component is a PHP class with a template. Public properties are its state and public methods are its actions. The browser calls a method, the server runs it, and only the changed HTML is updated.
@@ -85,6 +96,8 @@ The files with `⚡` in `resources/views/pages/settings` are single-file compone
 Providers run when the application boots, like Rails initializers. `app/Providers/AppServiceProvider.php` sets project-wide defaults.
 
 Laravel also has a container that builds objects for you. Type-hint a class in a constructor or method and Laravel passes an instance. Rails has no direct equivalent; you would usually call `SomeService.new` yourself.
+
+`AppServiceProvider` binds `RestaurantSettings` with `scoped()`: one shared object per request, like memoizing `@settings ||= Settings.first` in Rails' `Current`. Views ask for it with `@inject`.
 
 ## Facades
 
