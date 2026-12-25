@@ -34,7 +34,19 @@ All planned phases are built. See [PLAN.md](PLAN.md) for the notes of each phase
 
 ## Screenshots
 
-Screenshots will be added when the main screens are finished.
+Real screens with sample data. The photos are credited in [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md).
+
+| Website | Menu |
+| --- | --- |
+| ![Home page with grilled kebabs over coals](docs/screenshots/home.jpg) | ![Menu with categories and search](docs/screenshots/menu.jpg) |
+
+| Point of sale | Kitchen board |
+| --- | --- |
+| ![Point of sale with dishes and the current order](docs/screenshots/pos.jpg) | ![Kitchen board with new, cooking and ready orders](docs/screenshots/kitchen.jpg) |
+
+| Tables | Reports |
+| --- | --- |
+| ![Tables that are free or taken](docs/screenshots/tables.jpg) | ![Sales by day for a chosen period](docs/screenshots/reports.jpg) |
 
 ## Technology
 
@@ -151,6 +163,14 @@ Seeding creates one account per role, all with the password `password`. They are
 | `front_desk@angaar.example` | Tables and reservations |
 | `delivery@angaar.example` | Own deliveries |
 | `inventory@angaar.example` | Ingredients, recipes, suppliers and purchases |
+
+### A short tour
+
+1. As `front_desk@`, open **Tables**, create a code for a table and print it.
+2. Without signing in, open the address in the code, add a dish and order with the coupon `WELCOME10`. Table orders need the restaurant to be open, so change **Opening hours** as the manager if it is closed now.
+3. As `kitchen@`, start the order and mark it as ready. Its ingredients leave the stock.
+4. As `cashier@`, open the till, take the payment and complete the order.
+5. As `manager@`, look at **Reports**, **Customers** and **Ingredients**.
 
 Public registration is closed. Mail is written to `storage/logs/laravel.log`, including the email verification link.
 

@@ -267,13 +267,13 @@ new class extends Component {
                         'Note' => $order->note,
                     ]) as $term => $detail)
                         <div>
-                            <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ $term }}</dt>
+                            <dt class="text-sm text-zinc-500 dark:text-zinc-300">{{ $term }}</dt>
                             <dd class="break-words">{{ $detail }}</dd>
                         </div>
                     @endforeach
                     @if ($order->customer_phone)
                     <div>
-                        <dt class="text-sm text-zinc-500 dark:text-zinc-400">Phone</dt>
+                        <dt class="text-sm text-zinc-500 dark:text-zinc-300">Phone</dt>
                         <dd><flux:link href="tel:{{ preg_replace('/[^\d+]/', '', $order->customer_phone) }}">{{ $order->customer_phone }}</flux:link></dd>
                     </div>
                     @endif

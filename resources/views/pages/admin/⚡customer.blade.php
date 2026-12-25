@@ -64,7 +64,7 @@ new class extends Component {
         <flux:button :href="route('admin.customers')" icon="arrow-left" wire:navigate>All customers</flux:button>
     </x-admin.heading>
 
-    <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div>
             <flux:heading size="lg" level="2" class="mb-3">Orders</flux:heading>
             <flux:table :paginate="$this->orders">

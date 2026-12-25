@@ -139,7 +139,7 @@ new #[Title('Till')] class extends Component {
     @endif
 
     @if ($this->closed->isNotEmpty())
-        <flux:heading size="lg" level="2" class="mt-10 mb-3">Before</flux:heading>
+        <flux:heading size="lg" level="2" class="mt-10 mb-3">Closed tills</flux:heading>
         <flux:table :paginate="$this->closed">
             <flux:table.columns>
                 <flux:table.column>Opened</flux:table.column>

@@ -78,7 +78,7 @@ new #[Title('Deliveries')] class extends Component {
 @inject('restaurant', 'App\Models\RestaurantSettings')
 
 <section wire:poll.30s>
-    <x-admin.heading title="Deliveries" description="Give each order to a rider. The rider changes when the food has not left yet." />
+    <x-admin.heading title="Deliveries" description="Give each order to a rider. You can change the rider until the food leaves." />
     <flux:error name="rider" class="mb-4" />
     <flux:error name="status" class="mb-4" />
 

@@ -133,7 +133,7 @@ new #[Title('Dishes')] class extends Component {
                             @endif
                             <flux:table.cell align="end">
                                 <div class="flex justify-end">
-                                    <flux:button size="sm" wire:click="setSoldOut({{ $dish->id }}, {{ $dish->is_sold_out ? 'false' : 'true' }})" aria-label="{{ $dish->is_sold_out ? 'Put '.$dish->name.' back on sale' : 'Mark '.$dish->name.' sold out' }}">
+                                    <flux:button size="sm" wire:click="setSoldOut({{ $dish->id }}, {{ $dish->is_sold_out ? 'false' : 'true' }})" aria-label="{{ $dish->is_sold_out ? 'Back on sale' : 'Mark sold out' }}: {{ $dish->name }}">
                                         {{ $dish->is_sold_out ? 'Back on sale' : 'Mark sold out' }}
                                     </flux:button>
                                 </div>

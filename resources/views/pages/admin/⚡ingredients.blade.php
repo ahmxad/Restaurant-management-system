@@ -186,7 +186,7 @@ new #[Title('Ingredients')] class extends Component {
                         <flux:table.cell align="end">{{ $restaurant->formatMoney($ingredient->unitCost()) }} {{ $ingredient->unit->priceLabel() }}</flux:table.cell>
                         <flux:table.cell align="end">
                             <div class="flex justify-end gap-2">
-                                <flux:button size="sm" wire:click="changeStock({{ $ingredient->id }})" aria-label="Correct the stock of {{ $ingredient->name }}">Correct stock</flux:button>
+                                <flux:button size="sm" wire:click="changeStock({{ $ingredient->id }})" aria-label="Correct stock of {{ $ingredient->name }}">Correct stock</flux:button>
                                 <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="edit({{ $ingredient->id }})" aria-label="Edit {{ $ingredient->name }}" />
                             </div>
                         </flux:table.cell>

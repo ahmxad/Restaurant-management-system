@@ -234,16 +234,18 @@ The original brief has a few forward dependencies. They are resolved like this:
 
 **Tests:** aggregation with mixed orders, refunds and cancellations, timezone boundaries, export content, permissions.
 
-## [ ] Phase 13 — Final quality and portfolio preparation
+## [x] Phase 13 — Final quality and portfolio preparation
 
 **Scope:** full review and presentation.
 
 **Deliverables:** review of routes, links, forms, permissions, workflows, accessibility, performance, SEO and security; fixes; final README with real screenshots, demo instructions and known limitations.
 
 **Acceptance criteria**
-- [ ] Every workflow is exercised end to end
-- [ ] No broken links, N+1 queries or missing indexes on main screens
-- [ ] Accessibility and mobile checks pass
-- [ ] Documentation matches the code and claims only tested features
+- [x] Every workflow is exercised end to end
+- [x] No broken links, N+1 queries or missing indexes on main screens
+- [x] Accessibility and mobile checks pass
+- [x] Documentation matches the code and claims only tested features
+
+**Notes:** checked in a real Chromium browser with a week of sample trade: ten workflows from table code to report, every staff page as the owner and the rider, and the public pages with a sample of dishes, at 1280 and 390 pixels, with axe for WCAG 2.1 A and AA. Fixed: one overflow, badge and label contrast, and button names. One finding stays: three wide tables without links scroll by keyboard only where the browser makes scroll areas focusable, as Chrome and Firefox do. No page repeats a query per row. Not checked: a screen reader, Safari, a real tablet or printer.
 
 **Tests:** complete suite plus an end-to-end walkthrough per role.

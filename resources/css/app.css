@@ -76,6 +76,7 @@
     --color-red-600: #a82713;
     --color-red-700: #8c1f0d;
     --color-amber-700: #8a4200;
+    --color-orange-700: #9a3412;
 
     --color-accent: var(--color-saffron-400);
     --color-accent-content: var(--color-saffron-800);
@@ -181,6 +182,11 @@ select:focus[data-flux-control] {
 /* Flux's sidebar group heading is too faint on the light ground. */
 :root:not(.dark) [data-flux-sidebar-group] > div:first-child:not(:only-child) {
     color: var(--color-zinc-500);
+}
+
+/* Flux's tinted badge text is too faint on the dark ground. */
+.dark [data-flux-badge] {
+    color: var(--color-white);
 }
 
 /* Links whose underline draws in from the left. */
