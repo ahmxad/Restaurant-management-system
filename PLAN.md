@@ -70,18 +70,20 @@ The original brief has a few forward dependencies. They are resolved like this:
 
 **Tests:** availability rules, starting price, search and filters, hidden categories, public routes.
 
-## [ ] Phase 3 — Admin menu management
+## [x] Phase 3 — Admin menu management
 
 **Scope:** administration shell, roles and menu administration.
 
-**Deliverables:** role enum and policies; admin layout; management of categories, items, variants, add-on groups, images, schedules, sold-out state and ordering; restaurant settings screen with logo upload; screens for opening hours, closures and questions; local-only demo accounts guarded against production.
+**Deliverables:** role enum and gates; admin layout; management of categories, items, variants, add-on groups, images, schedules, sold-out state and ordering; restaurant settings screen with logo upload; screens for opening hours, closures and questions; local-only demo accounts guarded against production.
 
 **Acceptance criteria**
-- [ ] Authorized staff can manage all menu content
-- [ ] Unauthorized staff and guests are blocked on the server
-- [ ] Validation is comprehensive, including image uploads
-- [ ] Changes appear on the public website
-- [ ] Public registration is closed
+- [x] Authorized staff can manage all menu content
+- [x] Unauthorized staff and guests are blocked on the server
+- [x] Validation is comprehensive, including image uploads
+- [x] Changes appear on the public website
+- [x] Public registration is closed
+
+**Notes:** access uses two gates, because no rule depends on a single record yet; policies start when one does. The first owner account comes from `php artisan owner:create`, and Phase 11 adds staff management. Currency decimals have no field, because changing them would change the value of every saved price. Demo photos keep one size; uploads get a thumbnail.
 
 **Tests:** category and item CRUD, variant and add-on pricing, role restrictions, upload validation, seeder production guard.
 

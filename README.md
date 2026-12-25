@@ -8,7 +8,7 @@ A restaurant operating platform with a public ordering website, built as a modul
 
 ## Status
 
-Phases 0 to 2 are complete. The application has a brand identity, a public website with a searchable menu, dish pages and opening hours, restaurant settings, and staff sign-in with two-factor authentication and passkeys. Online ordering, menu administration and operations are planned and **not built yet**. See [PLAN.md](PLAN.md) for progress.
+Phases 0 to 3 are complete. The application has a brand identity, a public website with a searchable menu, dish pages and opening hours, staff sign-in with two-factor authentication and passkeys, and staff screens for the menu, photos, opening hours, closures, questions and restaurant details. Online ordering and operations are planned and **not built yet**. See [PLAN.md](PLAN.md) for progress.
 
 ## Planned features
 
@@ -38,7 +38,7 @@ The design is described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Requirements
 
-- PHP 8.4 or newer with `pdo_pgsql`, `mbstring`, `xml`, `intl`, `bcmath`, `gd`, `pcntl`, `posix`, `sodium` and `zip`
+- PHP 8.4 or newer with `pdo_pgsql`, `mbstring`, `xml`, `intl`, `bcmath`, `gd` (with WebP), `exif`, `pcntl`, `posix`, `sodium` and `zip`
 - Composer 2
 - Node.js 22.18 or newer in the 22.x line, or 24.11 or newer in the 24.x line
 - PostgreSQL 18 (the version used for development)
@@ -101,6 +101,12 @@ Load the fictional restaurant, its menu, hours and questions:
 php artisan db:seed
 ```
 
+Outside local development, create the first owner account:
+
+```shell
+php artisan owner:create
+```
+
 ## Development
 
 ```shell
@@ -113,7 +119,15 @@ Laravel Reverb is added in Phase 6, so no WebSocket server is needed yet.
 
 ### Demo accounts
 
-Seeding creates one local account: `test@example.com` with the password `password`. It is not created in other environments. Staff accounts with roles arrive in Phase 3. You can also register at `/register`. Mail is written to `storage/logs/laravel.log`, including the email verification link.
+Seeding creates one account per role, all with the password `password`. They are created only when `APP_ENV=local`.
+
+| Account | Access today |
+| --- | --- |
+| `owner@angaar.example` | All staff screens |
+| `manager@angaar.example` | All except restaurant details |
+| `kitchen@`, `cashier@`, `front_desk@`, `delivery@` and `inventory@angaar.example` | Dashboard only, until their phases are built |
+
+Public registration is closed. Mail is written to `storage/logs/laravel.log`, including the email verification link.
 
 ### Design reference
 
@@ -142,7 +156,7 @@ Tests use the separate `angaar_test` database and rebuild its tables.
 ## Security notes
 
 - Never commit `.env` or `.env.testing`.
-- Do not deploy the current version: public registration stays open until Phase 3.
+- Public registration is closed, and every staff screen is checked on the server.
 - Real payment gateways are not integrated, and card details are never collected.
 
 ## Documentation

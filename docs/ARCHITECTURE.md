@@ -33,9 +33,11 @@ Browser ── HTTP ──> Laravel routes ──> Livewire pages / controllers
 | Path | Contents |
 | --- | --- |
 | `app/Actions` | Single-purpose business operations |
+| `app/Concerns` | Traits shared by models, or by Livewire forms |
 | `app/Models` | Eloquent models |
-| `app/Providers` | Application bootstrapping, Fortify views and rate limits |
-| `resources/views/pages` | Full-page Livewire single-file components and auth views |
+| `app/Providers` | Application bootstrapping, gates, Fortify views and rate limits |
+| `app/Services` | Opening schedule and image storage |
+| `resources/views/pages` | Full-page Livewire single-file components and auth views; staff screens are in `admin` |
 | `resources/views/layouts`, `components` | Shared Blade layouts and components |
 | `routes/web.php`, `routes/settings.php` | HTTP routes |
 | `tests/Feature`, `tests/Unit` | Pest tests |
@@ -48,9 +50,9 @@ The framework and authentication tables exist, plus restaurant settings, the men
 
 | Table | Purpose | Key constraints |
 | --- | --- | --- |
-| `users` | Accounts, including two-factor columns | Unique `email` |
+| `users` | Staff accounts, including role and two-factor columns | Unique `email`; no role means no staff access |
 | `passkeys` | WebAuthn credentials | `user_id` → `users` with cascade delete; unique `credential_id` |
-| `restaurant_settings` | Name, contact details, currency, timezone, service notes | One row only, enforced by a unique index on a constant |
+| `restaurant_settings` | Name, logo, contact details, currency, timezone, service notes | One row only, enforced by a unique index on a constant |
 | `menu_categories` | Menu sections | Unique slug |
 | `menu_items` | Dishes, without a price | Belongs to a category that cannot be deleted while it has dishes; spice level 1 to 3 |
 | `menu_item_variants` | Sizes and their prices | Price is an integer and never negative; name unique per dish |
@@ -83,8 +85,11 @@ The framework and authentication tables exist, plus restaurant settings, the men
 | `/menu/{category}/{item}` | Dish page |
 | `/about`, `/gallery`, `/contact`, `/questions`, `/privacy`, `/terms` | Public information pages |
 | `/design-system` | Developer reference; returns 404 in production |
-| `/login`, `/register`, password reset, two-factor and passkey routes | Guests, through Fortify |
+| `/login`, password reset, two-factor and passkey routes | Guests, through Fortify |
 | `/dashboard` | Signed in with a verified email |
+| `/admin/categories`, `/admin/dishes`, `/admin/extras` | Owner and manager: menu |
+| `/admin/hours`, `/admin/closures`, `/admin/questions` | Owner and manager: website content |
+| `/admin/settings` | Owner: restaurant details |
 | `/settings/profile` | Signed in |
 | `/settings/appearance`, `/settings/security` | Signed in and verified; security also asks for the password again |
 | `/up` | Health check |
@@ -100,8 +105,18 @@ The framework and authentication tables exist, plus restaurant settings, the men
 - **Availability:** `MenuItem::availabilityAt()` returns available, sold out or outside its serving times. The cart and POS must use the same method.
 - **Time windows:** hours and serving times share `HasWeeklyWindow`. A window that ends at or before its start runs past midnight.
 - **Opening state:** `OpeningSchedule` answers whether the restaurant is open, in the restaurant's timezone. A closure cancels the windows that begin on its dates, so a late night before it still finishes.
-- **Images** are on the `public` disk and need `php artisan storage:link`.
+- **Images** are on the `public` disk and need `php artisan storage:link`. Dish rows and staff lists use `thumbnailUrl()`.
 - **Error pages** do not query the database, so they still render when it is down.
+
+## Menu administration (Built)
+
+- **Screens** are Livewire components in `resources/views/pages/admin`. Larastan checks their PHP too.
+- **Saving:** `SaveMenuItem` and `SaveAddOnGroup` lock the parent row and write everything in one transaction. `SyncPricedRows` keeps the ID of a renamed variant or extra, so later records can refer to it.
+- **Prices** are typed in whole units and converted by `RestaurantSettings::parseMoney()` without floats.
+- **Weekly times** for dishes and opening hours share one editor. Overlapping times are refused, including past midnight and from Saturday into Sunday.
+- **Order:** `MoveRecord` moves a record one place among its siblings. Buttons, not dragging, so it works with a keyboard.
+- **Addresses:** a slug is made once from the name and survives a rename, so links keep working.
+- **Uploads:** `ImageStore` accepts JPG, PNG and WebP up to 2 MB, redraws them as WebP in two widths, and deletes the replaced file. Demo photos are never deleted, because records share them.
 
 ## Design system (Built)
 
@@ -119,11 +134,20 @@ Image sources are in [IMAGE_CREDITS.md](IMAGE_CREDITS.md).
 
 **Built:** CSRF protection, hashed passwords, and rate limits on login, two-factor and passkeys. In production, destructive database commands are blocked and passwords must be strong.
 
-**Known gap:** public registration is open until Phase 3 replaces it with staff accounts. Do not deploy before then.
+Public registration is closed. `php artisan owner:create` makes an owner account. Every staff screen checks its gate in the route and again in the component on every request, so losing a role takes effect at once. `role` is not mass assignable.
 
-**Planned:** policies and gates on every staff action, random tokens for tracking and QR links, rate limits on public forms, and private broadcast channels.
+**Planned:** gates or policies on every later staff action, random tokens for tracking and QR links, rate limits on public forms, and private broadcast channels.
 
-## Roles (Planned, Phase 3)
+## Roles
+
+**Built:** the `Role` enum, one role per account, and two gates in `AppServiceProvider`.
+
+| Gate | Allows | Roles |
+| --- | --- | --- |
+| `manage-content` | Menu, opening hours, closures, questions | Owner, manager |
+| `manage-settings` | Restaurant details, currency, timezone | Owner |
+
+The other roles exist but have no screens yet. Each later phase adds its gate. The plan:
 
 | Role | Main access |
 | --- | --- |
@@ -135,7 +159,7 @@ Image sources are in [IMAGE_CREDITS.md](IMAGE_CREDITS.md).
 | Delivery | Own assigned deliveries |
 | Inventory | Stock, suppliers, purchasing |
 
-## Money and pricing (Planned, Phases 2–4)
+## Money and pricing (Storage built, totals planned for Phase 4)
 
 - Amounts are stored as integers in the smallest currency unit. For PKR, 100 rupees is `10000`.
 - One server-side pricing component serves both checkout and POS.
@@ -177,6 +201,8 @@ Laravel Reverb sends kitchen and order updates over private channels. Payloads c
 | Larastan runs with a 1 GB memory limit | PHP's 128 MB default is too low for it |
 | Settings use one typed row, not key-value pairs | Columns give types, validation and simple queries |
 | Every price is on a variant | One rule for cart, POS and reports, with no special case for dishes with one size |
+| Gates for menu access, not a policy per model | The rule is the same for every record; use a policy when a rule depends on the record |
+| Images are resized with PHP's GD extension | Two widths need a few lines; Laravel's image API would add the Intervention Image package |
 | Menu search uses `ILIKE` | The menu is small; add full-text search only if it grows |
 | Native `<dialog>` for the phone menu | Focus trapping and Escape need no library |
 | CI runs a PostgreSQL service | Matches local tests |

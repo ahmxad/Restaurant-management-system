@@ -146,3 +146,33 @@ test('guests are redirected to the login page', function () {
 ```
 
 Close to RSpec: `test()` or `it()` and `expect(...)->toBe(...)`. The `RefreshDatabase` trait migrates the test database once and rolls back each test in a transaction, like `use_transactional_fixtures`.
+
+## Gates and authorization
+
+`Gate::define('manage-content', fn (User $user) => ...)` in `AppServiceProvider` names a permission, like an ability in CanCanCan. It is checked in three places:
+
+- The route: `->middleware('can:manage-content')`.
+- The component: `$this->authorize('manage-content')` in `boot()`, which Livewire runs on every request, like a `before_action`.
+- The view: `@can('manage-content')` hides links. This is only cosmetic.
+
+A **policy** is a class of rules about one record, like a Pundit policy. The project adds one when a rule depends on the record, such as a driver who sees only their own deliveries.
+
+## Traits in Livewire forms
+
+`app/Concerns/EditsPricedRows.php` adds properties and actions to any form that edits names with prices. It works like a Rails concern included in a controller, but it carries state too. Livewire also calls hooks by name: `updatedImage()` runs when the `image` property changes.
+
+## Validation
+
+`$this->validate([...])` takes an array of rules per field and returns only the validated data, so it does the job of strong parameters and model validations together. `rows.*.price` applies a rule to every row of a list. Eloquent models have no `validates`, so the database constraints are the last line of defence.
+
+## File uploads
+
+`WithFileUploads` sends a chosen file to a temporary folder before the form is saved. `ImageStore` then writes the final files with `Storage::disk('public')`. Storage disks play the part of Active Storage services, but there is no attachments table: the path is an ordinary column.
+
+## Transactions and row locks
+
+`DB::transaction(fn () => ...)` is `ActiveRecord::Base.transaction`, and `lockForUpdate()` is `.lock`. `SaveMenuItem` uses both, so two managers who save the same dish cannot mix their sizes.
+
+## Console commands
+
+Classes in `app/Console/Commands` are found automatically and run with `php artisan`, like Rake tasks. `CreateOwner` asks its questions with `ask()` and `secret()`.
