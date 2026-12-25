@@ -4,6 +4,7 @@
     @can('manage-content')
         <div class="grid max-w-4xl gap-4 sm:grid-cols-2">
             @foreach ([
+                ['admin.orders', 'Orders', 'What guests ordered, and how far each order is.'],
                 ['admin.dishes', 'Dishes', 'Prices, sizes, photos and what is sold out.'],
                 ['admin.categories', 'Categories', 'The sections of the menu and their order.'],
                 ['admin.extras', 'Extras', 'Choices guests can add to a dish.'],

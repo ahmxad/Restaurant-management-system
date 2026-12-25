@@ -3,6 +3,7 @@
 use App\Http\Controllers\MenuItemController;
 use App\Http\Controllers\OrderPlacedController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PrintOrderController;
 use App\Http\Controllers\TrackOrderController;
 use Illuminate\Support\Facades\Route;
 
@@ -41,6 +42,12 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
         Route::livewire('hours', 'pages::admin.hours')->name('hours');
         Route::livewire('closures', 'pages::admin.closures')->name('closures');
         Route::livewire('questions', 'pages::admin.questions')->name('questions');
+    });
+
+    Route::middleware('can:manage-orders')->group(function () {
+        Route::livewire('orders', 'pages::admin.orders')->name('orders');
+        Route::livewire('orders/{order}', 'pages::admin.order')->whereNumber('order')->name('orders.show');
+        Route::get('orders/{order}/print', PrintOrderController::class)->whereNumber('order')->name('orders.print');
     });
 
     Route::livewire('settings', 'pages::admin.settings')->middleware('can:manage-settings')->name('settings');
