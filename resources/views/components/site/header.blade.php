@@ -1,0 +1,59 @@
+@props(['links'])
+
+<header class="ground-coal sticky top-0 z-40 border-b border-coal-800" x-data>
+    <div class="shell flex h-20 items-center justify-between gap-6">
+        <x-site.logo />
+
+        <nav aria-label="Main" class="hidden items-center gap-9 md:flex">
+            @foreach ($links as $label => $url)
+                <a href="{{ $url }}" class="link-draw py-2 text-lg font-medium">{{ $label }}</a>
+            @endforeach
+        </nav>
+
+        <button
+            type="button"
+            class="-me-3 inline-flex size-12 items-center justify-center rounded-lg hover:bg-coal-800 md:hidden"
+            aria-haspopup="dialog"
+            aria-controls="site-menu"
+            aria-label="Open menu"
+            x-on:click="document.getElementById('site-menu').showModal()"
+        >
+            <flux:icon.bars-2 class="size-7" />
+        </button>
+    </div>
+</header>
+
+{{-- A native dialog gives the phone menu focus trapping and Escape for free. --}}
+<dialog
+    id="site-menu"
+    aria-label="Menu"
+    class="site-menu ground-coal m-0 h-dvh max-h-none w-full max-w-none"
+    x-data
+>
+    <div class="shell flex min-h-full flex-col pb-10">
+        <div class="flex h-20 shrink-0 items-center justify-between">
+            <x-site.logo x-on:click="$root.close()" />
+            <button
+                type="button"
+                class="-me-3 inline-flex size-12 items-center justify-center rounded-lg hover:bg-coal-800"
+                aria-label="Close menu"
+                x-on:click="$root.close()"
+            >
+                <flux:icon.x-mark class="size-7" />
+            </button>
+        </div>
+
+        <nav aria-label="Phone menu" class="mt-10 grid gap-2">
+            @foreach ($links as $label => $url)
+                <a
+                    href="{{ $url }}"
+                    class="py-3 font-display text-6xl leading-none hover:text-saffron-400"
+                    x-on:click="$root.close()"
+                >{{ $label }}</a>
+            @endforeach
+        </nav>
+
+        <x-site.skewer class="mt-10 text-saffron-400" />
+        <x-site.contact class="mt-10 text-xl" />
+    </div>
+</dialog>

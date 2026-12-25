@@ -2,8 +2,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
 <title>
-    {{ filled($title ?? null) ? $title.' - '.config('app.name', 'Laravel') : config('app.name', 'Laravel') }}
+    {{ $fullTitle ?? (filled($title ?? null) ? $title.' - '.config('app.name', 'Laravel') : config('app.name', 'Laravel')) }}
 </title>
+
+@if (filled($description ?? null))
+    <meta name="description" content="{{ $description }}">
+@endif
+<meta name="theme-color" content="#15100c">
 
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -12,4 +17,8 @@
 @fonts
 
 @vite(['resources/css/app.css', 'resources/js/app.js'])
-@fluxAppearance
+
+{{-- Public pages have one fixed look; staff screens follow the user's light or dark choice. --}}
+@if ($appearance ?? true)
+    @fluxAppearance
+@endif
