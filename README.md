@@ -8,7 +8,7 @@ A restaurant operating platform with a public ordering website, built as a modul
 
 ## Status
 
-Phases 0 and 1 are complete. The application has a brand identity, a public home page, restaurant settings, and staff sign-in with two-factor authentication and passkeys. Menu, ordering and operations are planned and **not built yet**. See [PLAN.md](PLAN.md) for progress.
+Phases 0 to 2 are complete. The application has a brand identity, a public website with a searchable menu, dish pages and opening hours, restaurant settings, and staff sign-in with two-factor authentication and passkeys. Online ordering, menu administration and operations are planned and **not built yet**. See [PLAN.md](PLAN.md) for progress.
 
 ## Planned features
 
@@ -93,9 +93,9 @@ composer setup
 php artisan key:generate --env=testing
 ```
 
-`composer setup` installs dependencies, creates the application key, runs migrations and builds the frontend.
+`composer setup` installs dependencies, creates the application key, runs migrations, links public storage for menu photos and builds the frontend.
 
-Load the fictional restaurant's details:
+Load the fictional restaurant, its menu, hours and questions:
 
 ```shell
 php artisan db:seed

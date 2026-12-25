@@ -77,11 +77,27 @@ Laravel's ERB. `{{ $name }}` prints escaped output, and `{!! $html !!}` prints r
 - `$attributes->class([...])` merges the caller's classes with the component's own, so `<x-site.button class="mt-4">` works.
 - A colon passes PHP instead of text: `:name="$photo"`. `:$links` is short for `:links="$links"`.
 
+## Models and relationships
+
+- `hasMany`, `belongsTo` and `belongsToMany` work like Rails. The method returns a query, the property returns the records: `$item->variants()` against `$item->variants`.
+- `#[Scope] protected function visible(Builder $query)` is Rails' `scope :visible`. Call it as `MenuItem::query()->visible()`.
+- `casts()` converts columns. `SpiceLevel::class` turns a number into a PHP enum, like a Rails `enum` with its own methods.
+- `with(['variants', 'schedules'])` is `includes`. `Model::preventLazyLoading()` raises an error on a forgotten one, like `strict_loading`.
+- A PHP trait such as `HasWeeklyWindow` is a Rails concern.
+
 ## Seeders
 
 `database/seeders` is `db/seeds.rb` split into classes. `php artisan db:seed` runs `DatabaseSeeder`, which calls the others. Ours can run twice safely, and it creates the test account only in the local environment.
 
 ## Livewire
+
+The menu page is a Livewire component. Public properties are its state, like React's `useState` kept on the server.
+
+- `wire:model.live` sends a change to the server and re-renders the component.
+- `#[Url]` keeps a property in the address, so a filtered menu can be shared.
+- `#[Computed]` memoizes a method for one request.
+- `#[Locked]` stops the browser from changing a property. All other public properties are user input.
+
 
 A Livewire component is a PHP class with a template. Public properties are its state and public methods are its actions. The browser calls a method, the server runs it, and only the changed HTML is updated.
 

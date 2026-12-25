@@ -44,13 +44,22 @@ Enums, policies, events, listeners, jobs and notifications go in Laravel's defau
 
 ## Database (Built)
 
-The framework and authentication tables exist, plus restaurant settings.
+The framework and authentication tables exist, plus restaurant settings, the menu, opening hours, closures and questions.
 
 | Table | Purpose | Key constraints |
 | --- | --- | --- |
 | `users` | Accounts, including two-factor columns | Unique `email` |
 | `passkeys` | WebAuthn credentials | `user_id` → `users` with cascade delete; unique `credential_id` |
-| `restaurant_settings` | Name, tagline, description, address, phone, email | One row only, enforced by a unique index on a constant |
+| `restaurant_settings` | Name, contact details, currency, timezone, service notes | One row only, enforced by a unique index on a constant |
+| `menu_categories` | Menu sections | Unique slug |
+| `menu_items` | Dishes, without a price | Belongs to a category that cannot be deleted while it has dishes; spice level 1 to 3 |
+| `menu_item_variants` | Sizes and their prices | Price is an integer and never negative; name unique per dish |
+| `add_on_groups`, `add_ons` | Extras with a selection rule | Maximum is never below the minimum |
+| `add_on_group_menu_item` | Which dishes offer which groups | One row per pair |
+| `menu_item_schedules` | Weekly serving times | No rows means always served |
+| `opening_hours` | Weekly hours | A weekday without a row is closed |
+| `holiday_closures` | Whole days closed | Ends on or after it starts |
+| `faqs` | Questions and answers | |
 | `sessions` | Login sessions | Indexed `user_id`, `last_activity` |
 | `password_reset_tokens` | Password reset | Primary key `email` |
 | `cache`, `cache_locks` | Cache store | |
@@ -70,6 +79,9 @@ The framework and authentication tables exist, plus restaurant settings.
 | Route | Access |
 | --- | --- |
 | `/` | Public home page |
+| `/menu`, `/menu/{category}` | Menu with search and filters (Livewire) |
+| `/menu/{category}/{item}` | Dish page |
+| `/about`, `/gallery`, `/contact`, `/questions`, `/privacy`, `/terms` | Public information pages |
 | `/design-system` | Developer reference; returns 404 in production |
 | `/login`, `/register`, password reset, two-factor and passkey routes | Guests, through Fortify |
 | `/dashboard` | Signed in with a verified email |
@@ -81,6 +93,16 @@ The framework and authentication tables exist, plus restaurant settings.
 
 `RestaurantSettings` is bound as a scoped service, so every view that injects it shares one query per request. With no saved row it falls back to `APP_NAME` and leaves the other details out. The seeder creates the demo restaurant and never overwrites saved values.
 
+## Public menu (Built)
+
+- **Prices** live only on variants. A dish with one size has one variant. A dish without a variant stays hidden, because it has no price.
+- **Visibility:** the `visible()` scopes on `MenuCategory` and `MenuItem` decide what guests see. Hidden dishes return 404.
+- **Availability:** `MenuItem::availabilityAt()` returns available, sold out or outside its serving times. The cart and POS must use the same method.
+- **Time windows:** hours and serving times share `HasWeeklyWindow`. A window that ends at or before its start runs past midnight.
+- **Opening state:** `OpeningSchedule` answers whether the restaurant is open, in the restaurant's timezone. A closure cancels the windows that begin on its dates, so a late night before it still finishes.
+- **Images** are on the `public` disk and need `php artisan storage:link`.
+- **Error pages** do not query the database, so they still render when it is down.
+
 ## Design system (Built)
 
 - **Tokens:** `resources/css/app.css`, in the Tailwind `@theme` block. Coal and parchment are grounds, saffron is the action colour, chilli is for focus and rare emphasis.
@@ -89,7 +111,7 @@ The framework and authentication tables exist, plus restaurant settings.
 - **Public pages:** `x-layouts::public` with the `x-site.*` components. They have one fixed look.
 - **Forms and staff screens:** Flux. It reads the same tokens, and its zinc, red and amber shades are tuned to the brand and to AA contrast. Light and dark modes follow the user.
 - **Motion:** one entrance on page load and small hover changes. Reduced motion switches both off.
-- **Reference:** `/design-system` shows every token and component.
+- **Reference:** `/design-system` shows the tokens, calls to action and Flux components.
 
 Image sources are in [IMAGE_CREDITS.md](IMAGE_CREDITS.md).
 
@@ -154,5 +176,7 @@ Laravel Reverb sends kitchen and order updates over private channels. Payloads c
 | Boost's `.mcp.json`, `boost.json` and `.claude/` stay untracked | They are generated; `CLAUDE.md` is tracked because it holds project rules |
 | Larastan runs with a 1 GB memory limit | PHP's 128 MB default is too low for it |
 | Settings use one typed row, not key-value pairs | Columns give types, validation and simple queries |
+| Every price is on a variant | One rule for cart, POS and reports, with no special case for dishes with one size |
+| Menu search uses `ILIKE` | The menu is small; add full-text search only if it grows |
 | Native `<dialog>` for the phone menu | Focus trapping and Escape need no library |
 | CI runs a PostgreSQL service | Matches local tests |

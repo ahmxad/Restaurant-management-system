@@ -52,19 +52,21 @@ The original brief has a few forward dependencies. They are resolved like this:
 
 **Tests:** layout rendering, settings fallback and update, disclosure present.
 
-## [ ] Phase 2 — Customer website and menu
+## [x] Phase 2 — Customer website and menu
 
 **Scope:** public pages and menu browsing.
 
 **Deliverables:** menu schema (categories, items, variants, add-on groups, dietary and allergen data) with seed data; homepage, menu, category, item, search, about, contact, gallery, FAQ, privacy, terms and error pages; opening hours and closures; licensed local images with documented sources; page metadata and Open Graph tags.
 
 **Acceptance criteria**
-- [ ] Menu content comes from the database
-- [ ] Search, filters and category navigation work
-- [ ] Variants and add-ons display correctly
-- [ ] Unavailable and sold-out items are clearly marked and cannot be purchased
-- [ ] No visible link leads to a missing page
-- [ ] Mobile experience is verified
+- [x] Menu content comes from the database
+- [x] Search, filters and category navigation work
+- [x] Variants and add-ons display correctly
+- [x] Unavailable and sold-out items are clearly marked and cannot be purchased
+- [x] No visible link leads to a missing page
+- [x] Mobile experience is verified
+
+**Notes:** there is no cart until Phase 4, so nothing can be bought online yet. Unavailable dishes also lose the call-to-order button. Menu, hours, closures and questions change through the database until Phase 3 adds screens. Menu photos are served in one size; Phase 3 image uploads should add a thumbnail.
 
 **Tests:** availability rules, starting price, search and filters, hidden categories, public routes.
 
@@ -72,7 +74,7 @@ The original brief has a few forward dependencies. They are resolved like this:
 
 **Scope:** administration shell, roles and menu administration.
 
-**Deliverables:** role enum and policies; admin layout; management of categories, items, variants, add-on groups, images, schedules, sold-out state and ordering; restaurant settings screen with logo upload; local-only demo accounts guarded against production.
+**Deliverables:** role enum and policies; admin layout; management of categories, items, variants, add-on groups, images, schedules, sold-out state and ordering; restaurant settings screen with logo upload; screens for opening hours, closures and questions; local-only demo accounts guarded against production.
 
 **Acceptance criteria**
 - [ ] Authorized staff can manage all menu content
