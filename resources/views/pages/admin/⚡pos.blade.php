@@ -8,6 +8,8 @@ use App\Enums\OrderChannel;
 use App\Enums\OrderType;
 use App\Enums\Tender;
 use App\Models\AddOnGroup;
+use App\Models\Coupon;
+use App\Models\Customer;
 use App\Models\DeliveryZone;
 use App\Models\DiningTable;
 use App\Models\MenuCategory;
@@ -66,6 +68,10 @@ new #[Title('New order')] class extends Component {
     public string $slot = '';
 
     public string $note = '';
+
+    public string $coupon = '';
+
+    public string $points = '';
 
     public string $discount = '';
 
@@ -157,6 +163,8 @@ new #[Title('New order')] class extends Component {
             'dining_table_id' => ['nullable', 'required_if:type,dine_in', 'integer'],
             'slot' => ['nullable', 'integer'],
             'note' => ['nullable', 'string', 'max:500'],
+            'coupon' => ['nullable', 'string', 'max:30'],
+            'points' => ['nullable', 'integer', 'between:0,1000000'],
             'discount' => $money,
             'discount_reason' => ['nullable', 'string', 'max:150'],
             'payment' => ['required', Rule::in(['later', ...array_column(Tender::cases(), 'value')])],
@@ -168,6 +176,7 @@ new #[Title('New order')] class extends Component {
             'delivery_zone_id.required_if' => 'Choose the area.',
             'delivery_address.required_if' => 'Enter the address.',
             'dining_table_id.required_if' => 'Choose the table.',
+            'points.*' => 'Enter a whole number of points.',
             'discount.regex' => 'Enter an amount such as 250.',
             'received.regex' => 'Enter an amount such as 5000.',
         ]);
@@ -186,6 +195,8 @@ new #[Title('New order')] class extends Component {
                 'dining_table_id' => $data['dining_table_id'] === null ? null : (int) $data['dining_table_id'],
                 'slot' => $data['slot'] === null ? null : (int) $data['slot'],
                 'note' => $data['note'],
+                'coupon' => $data['coupon'],
+                'points' => (int) $data['points'],
                 'discount' => $data['discount'] === null ? 0 : $settings->parseMoney($data['discount']),
                 'discount_reason' => $data['discount_reason'],
             ], $cart->selections(), $this->shownTotal, $user);
@@ -247,7 +258,13 @@ new #[Title('New order')] class extends Component {
         $subtotal = (int) $this->lines()->sum(fn (OrderLine $line) => $line->total());
         $zones = DeliveryZone::query()->active()->get();
         $fee = $this->type === OrderType::Delivery->value ? (int) $zones->find((int) $this->delivery_zone_id)?->fee : 0;
-        $discount = $this->typedDiscount($subtotal);
+        $customer = Customer::withPhone($this->customer_phone);
+        $coupon = trim($this->coupon) === '' ? null : Coupon::query()->where('code', Coupon::normalize($this->coupon))->first();
+        // The same sequence as in PlaceOrder, which has the last word.
+        $couponAmount = $coupon !== null && $coupon->problem($subtotal, $customer) === null ? $coupon->amountFor($subtotal) : 0;
+        $given = $this->typedDiscount($subtotal - $couponAmount);
+        $worth = ctype_digit($this->points) ? (int) $this->points * app(RestaurantSettings::class)->loyalty_point_value : 0;
+        $discount = min($subtotal, $couponAmount + $given + $worth);
         // The view reads this from the component, because its own copy was made before this method ran.
         $this->shownTotal = $subtotal + $fee - $discount;
 
@@ -255,6 +272,7 @@ new #[Title('New order')] class extends Component {
             'subtotal' => $subtotal,
             'fee' => $fee,
             'discounted' => $discount,
+            'usablePoints' => $customer?->points() ?? 0,
             'zones' => $zones,
             'tables' => DiningTable::query()->active()->get(),
             'categories' => MenuCategory::query()->visible()->get(),
@@ -396,8 +414,14 @@ new #[Title('New order')] class extends Component {
                 @php($needsContact = $channel === 'phone' || $type === 'delivery')
                 <div class="grid grid-cols-2 items-start gap-4">
                     <flux:input wire:model="customer_name" :label="$needsContact ? 'Name' : 'Name (optional)'" maxlength="100" autocomplete="off" />
-                    <flux:input wire:model="customer_phone" type="tel" :label="$needsContact ? 'Phone' : 'Phone (optional)'" maxlength="21" autocomplete="off" />
+                    <flux:input wire:model.live.blur="customer_phone" type="tel" :label="$needsContact ? 'Phone' : 'Phone (optional)'" maxlength="21" autocomplete="off" />
                 </div>
+                <flux:input wire:model.live.blur="coupon" label="Coupon code (optional)" maxlength="30" autocomplete="off" />
+                @if ($usablePoints > 0 && $restaurant->loyalty_point_value > 0)
+                    <flux:input wire:key="points" wire:model.live.blur="points" type="number" min="0" :max="$usablePoints" label="Use loyalty points" description="This guest has {{ number_format($usablePoints) }}, worth {{ $restaurant->formatMoney($usablePoints * $restaurant->loyalty_point_value) }}." />
+                @else
+                    <flux:error name="points" />
+                @endif
                 <flux:input wire:model="note" label="Note for the kitchen (optional)" maxlength="500" autocomplete="off" />
 
                 @can('approve-exceptions')

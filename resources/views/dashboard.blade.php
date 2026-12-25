@@ -16,6 +16,7 @@
                 ['manage-inventory', 'admin.ingredients', 'Ingredients', 'What is in stock, and what is running low.'],
                 ['manage-floor', 'admin.tables', 'Tables', 'Which tables are free, and the codes guests scan.'],
                 ['manage-floor', 'admin.reservations', 'Reservations', 'Requests to answer and guests to expect.'],
+                ['view-customers', 'admin.customers', 'Customers', 'Who ordered, how often, and their points.'],
                 ['manage-staff', 'admin.staff', 'Staff', 'Who can sign in, and who is at work.'],
                 ['manage-content', 'admin.dishes', 'Dishes', 'Prices, sizes, photos and what is sold out.'],
                 ['manage-content', 'admin.categories', 'Categories', 'The sections of the menu and their order.'],

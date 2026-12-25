@@ -202,17 +202,19 @@ The original brief has a few forward dependencies. They are resolved like this:
 
 **Tests:** receiving, deduction, reversal, insufficient stock, concurrency, ledger reconciliation, permissions.
 
-## [ ] Phase 11 — Staff, customers and business tools
+## [x] Phase 11 — Staff, customers and business tools
 
 **Scope:** staff administration, CRM, coupons and loyalty.
 
 **Deliverables:** staff accounts, profiles, activation and roles; optional shifts and attendance; customer profiles and history; coupons with limits; loyalty ledger with earning, spending, expiry and reversal rules.
 
 **Acceptance criteria**
-- [ ] Role boundaries hold, and only privileged roles manage staff
-- [ ] Deactivated staff lose access
-- [ ] Customer data is visible only to authorized roles
-- [ ] Coupon and loyalty rules are enforced on the server, including usage limits under concurrency
+- [x] Role boundaries hold, and only privileged roles manage staff
+- [x] Deactivated staff lose access
+- [x] Customer data is visible only to authorized roles
+- [x] Coupon and loyalty rules are enforced on the server, including usage limits under concurrency
+
+**Notes:** the owner creates accounts, and the person chooses a password through an emailed link. Attendance is a start and an end; shift planning is not built. A customer is a phone number, which is not verified, so points can only be used by staff. Discounts apply in one sequence: coupon, staff discount, points. A cancelled order gives back its coupon use and its points. Points return to the restaurant when an order is refunded (Phase 12).
 
 **Tests:** role matrix, deactivation, coupon conditions and limits, loyalty earning, spending and reversal.
 

@@ -74,6 +74,12 @@ class AppServiceProvider extends ServiceProvider
         // Ingredients, recipes, suppliers and purchase orders.
         Gate::define('manage-inventory', $this->allow(Role::Owner, Role::Manager, Role::Inventory));
 
+        // Guests, what they ordered and their points.
+        Gate::define('view-customers', $this->allow(Role::Owner, Role::Manager));
+
+        // Discount codes.
+        Gate::define('manage-coupons', $this->allow(Role::Owner, Role::Manager));
+
         // Staff accounts and attendance.
         Gate::define('manage-staff', $this->allow(Role::Owner));
 

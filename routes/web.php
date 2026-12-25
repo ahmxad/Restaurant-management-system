@@ -76,6 +76,12 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
         Route::livewire('purchases/{purchase}', 'pages::admin.purchase')->whereNumber('purchase')->name('purchases.show');
     });
 
+    Route::middleware('can:view-customers')->group(function () {
+        Route::livewire('customers', 'pages::admin.customers')->name('customers');
+        Route::livewire('customers/{customer}', 'pages::admin.customer')->whereNumber('customer')->name('customers.show');
+    });
+    Route::livewire('coupons', 'pages::admin.coupons')->middleware('can:manage-coupons')->name('coupons');
+
     Route::middleware('can:manage-staff')->group(function () {
         Route::livewire('staff', 'pages::admin.staff')->name('staff');
         Route::livewire('attendance', 'pages::admin.attendance')->name('attendance');

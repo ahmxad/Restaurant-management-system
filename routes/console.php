@@ -1,8 +1,11 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
+use App\Actions\ManageLoyalty;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+Artisan::command('loyalty:expire', function (ManageLoyalty $loyalty) {
+    $this->info("Expired entries: {$loyalty->expire()}");
+})->purpose('Remove loyalty points whose time is over');
+
+Schedule::command('loyalty:expire')->daily();

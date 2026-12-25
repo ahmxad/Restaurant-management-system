@@ -28,6 +28,9 @@ use Illuminate\Support\Facades\Storage;
  * @property int $currency_decimals
  * @property string $timezone
  * @property int $reservation_minutes How long a reservation keeps its table
+ * @property int $loyalty_spend_per_point Money that earns one point. Zero switches loyalty off.
+ * @property int $loyalty_point_value What one point is worth
+ * @property int $loyalty_expiry_days Zero means that points never expire
  * @property string|null $logo_path
  * @property string|null $dine_in_note
  * @property string|null $pickup_note
@@ -38,6 +41,7 @@ use Illuminate\Support\Facades\Storage;
 #[Fillable([
     'name', 'tagline', 'description', 'address_line', 'city', 'phone', 'email',
     'currency', 'currency_symbol', 'currency_decimals', 'timezone', 'reservation_minutes',
+    'loyalty_spend_per_point', 'loyalty_point_value', 'loyalty_expiry_days',
     'logo_path', 'dine_in_note', 'pickup_note', 'delivery_note',
 ])]
 class RestaurantSettings extends Model
@@ -54,6 +58,9 @@ class RestaurantSettings extends Model
         'currency_decimals' => 2,
         'timezone' => 'Asia/Karachi',
         'reservation_minutes' => 90,
+        'loyalty_spend_per_point' => 0,
+        'loyalty_point_value' => 0,
+        'loyalty_expiry_days' => 365,
     ];
 
     /**

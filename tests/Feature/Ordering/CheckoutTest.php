@@ -221,7 +221,7 @@ test('when two requests race, the loser returns the winning order', function () 
     $winner = null;
     Order::creating(function (Order $order) use (&$winner) {
         $winner ??= DB::connection('rival')->table('orders')->insertGetId([
-            ...$order->getAttributes(), 'customer_name' => 'Winner', 'created_at' => now(), 'updated_at' => now(),
+            ...$order->getAttributes(), 'customer_name' => 'Winner', 'customer_id' => null, 'created_at' => now(), 'updated_at' => now(),
         ]);
     });
 

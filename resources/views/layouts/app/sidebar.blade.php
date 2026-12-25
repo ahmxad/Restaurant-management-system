@@ -70,8 +70,18 @@
                     </flux:sidebar.group>
                 @endcan
 
-                @canany(['manage-staff'])
+                @canany(['view-customers', 'manage-coupons', 'manage-staff'])
                     <flux:sidebar.group :heading="__('Business')" class="mt-4 grid">
+                        @can('view-customers')
+                            <flux:sidebar.item icon="users" :href="route('admin.customers')" :current="request()->routeIs('admin.customers*')" wire:navigate>
+                                {{ __('Customers') }}
+                            </flux:sidebar.item>
+                        @endcan
+                        @can('manage-coupons')
+                            <flux:sidebar.item icon="ticket" :href="route('admin.coupons')" :current="request()->routeIs('admin.coupons')" wire:navigate>
+                                {{ __('Coupons') }}
+                            </flux:sidebar.item>
+                        @endcan
                         @can('manage-staff')
                             <flux:sidebar.item icon="identification" :href="route('admin.staff')" :current="request()->routeIs('admin.staff', 'admin.attendance')" wire:navigate>
                                 {{ __('Staff') }}

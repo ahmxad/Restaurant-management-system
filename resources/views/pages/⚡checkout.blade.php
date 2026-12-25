@@ -2,10 +2,13 @@
 
 use App\Actions\PlaceOrder;
 use App\Concerns\NormalizesInput;
+use App\Enums\DiscountKind;
 use App\Enums\OrderType;
+use App\Models\Coupon;
 use App\Models\DeliveryZone;
 use App\Models\DiningTable;
 use App\Models\Order;
+use App\Models\OrderDiscount;
 use App\Models\RestaurantSettings;
 use App\Services\Cart;
 use App\Services\OpeningSchedule;
@@ -47,6 +50,12 @@ new class extends Component {
 
     public string $note = '';
 
+    public string $couponCode = '';
+
+    /** The code that lowers the shown total */
+    #[Locked]
+    public string $usedCoupon = '';
+
     public function mount(Cart $cart): void
     {
         if ($cart->count() === 0) {
@@ -65,6 +74,37 @@ new class extends Component {
 
         // A late request can bring an ordered cart back. A new key makes sure that the next order is not mistaken for the old one.
         $this->key = Order::query()->withToken($cart->key())->exists() ? $cart->renewKey() : $cart->key();
+    }
+
+    public function useCoupon(): void
+    {
+        $this->resetErrorBag('coupon');
+        $code = Coupon::normalize($this->couponCode);
+
+        // Slow enough that codes cannot be guessed.
+        if (! RateLimiter::attempt('coupon:'.request()->ip(), 20, fn () => true, 600)) {
+            $this->addError('coupon', 'Too many tries. Wait a few minutes.');
+
+            return;
+        }
+
+        $coupon = Coupon::query()->where('code', $code)->first();
+        $problem = $coupon === null ? Coupon::UNKNOWN : $coupon->problem($this->subtotal());
+
+        if ($problem !== null) {
+            $this->addError('coupon', $problem);
+
+            return;
+        }
+
+        $this->usedCoupon = $code;
+        $this->couponCode = '';
+    }
+
+    public function removeCoupon(): void
+    {
+        $this->resetErrorBag('coupon');
+        $this->usedCoupon = '';
     }
 
     public function place(Cart $cart, PlaceOrder $placeOrder): void
@@ -89,6 +129,14 @@ new class extends Component {
             'dining_table_id.required_if' => 'Choose your table.',
         ]);
 
+        // A typed code that was not used yet changes the total, so the guest looks at it first.
+        if (trim($this->couponCode) !== '') {
+            $this->useCoupon();
+            throw_if($this->usedCoupon !== '' && $this->couponCode === '', ValidationException::withMessages(['cart' => 'Your code is used. Check the new total and place the order.']));
+
+            return;
+        }
+
         // Generous, because everyone in the dining room shares one address.
         if (! RateLimiter::attempt('checkout:'.request()->ip(), 30, fn () => true, 600)) {
             throw ValidationException::withMessages(['cart' => 'Too many orders from this connection. Wait a few minutes, or call us.']);
@@ -103,6 +151,7 @@ new class extends Component {
             'dining_table_id' => $data['dining_table_id'] === null ? null : (int) $data['dining_table_id'],
             'slot' => $data['slot'] === null ? null : (int) $data['slot'],
             'note' => $data['note'],
+            'coupon' => $this->usedCoupon,
         ], $cart->selections(), $this->shownTotal);
 
         // Another tab may have started a new cart since this one was sent.
@@ -186,9 +235,19 @@ new class extends Component {
         return $this->type === OrderType::Delivery->value ? $this->zones()->find((int) $this->delivery_zone_id)?->fee : null;
     }
 
+    /**
+     * @return list<OrderDiscount>
+     */
+    public function discounts(): array
+    {
+        $coupon = $this->usedCoupon === '' ? null : Coupon::query()->where('code', $this->usedCoupon)->first();
+
+        return $coupon === null ? [] : [new OrderDiscount(['kind' => DiscountKind::Coupon, 'label' => $coupon->code, 'amount' => $coupon->amountFor($this->subtotal())])];
+    }
+
     public function rendering(View $view): void
     {
-        $this->shownTotal = $this->subtotal() + (int) $this->fee();
+        $this->shownTotal = $this->subtotal() + (int) $this->fee() - array_sum(array_column($this->discounts(), 'amount'));
         $view->layout('layouts::public', ['title' => 'Checkout']);
     }
 }; ?>
@@ -269,7 +328,16 @@ new class extends Component {
                         </li>
                     @endforeach
                 </ul>
-                <x-site.totals :subtotal="$this->subtotal()" :fee="$this->fee()" :total="$shownTotal" class="mt-5" />
+                <x-site.totals :subtotal="$this->subtotal()" :fee="$this->fee()" :discounts="$this->discounts()" :total="$this->shownTotal" class="mt-5" />
+                @if ($usedCoupon)
+                    <button type="button" wire:click="removeCoupon" class="link-draw mt-2 py-2 font-medium">Remove the code {{ $usedCoupon }}</button>
+                @else
+                    <div class="mt-5 flex items-end gap-3">
+                        <flux:input wire:model="couponCode" wire:keydown.enter.prevent="useCoupon" label="Coupon code (optional)" maxlength="30" autocomplete="off" />
+                        <flux:button wire:click="useCoupon">Use</flux:button>
+                    </div>
+                @endif
+                <flux:error name="coupon" />
                 <p class="mt-4">Payment: {{ Str::lower(App\Enums\PaymentMethod::for(OrderType::tryFrom($type) ?? OrderType::Pickup)->label()) }}.</p>
 
                 @error('cart')

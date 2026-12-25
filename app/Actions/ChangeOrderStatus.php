@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
  */
 class ChangeOrderStatus
 {
-    public function __construct(private readonly UseStockForOrder $stock) {}
+    public function __construct(private readonly UseStockForOrder $stock, private readonly ManageLoyalty $loyalty) {}
 
     /**
      * @param  string|null  $reason  Required for a cancellation, ignored otherwise
@@ -50,6 +50,12 @@ class ChangeOrderStatus
             } elseif ($status === OrderStatus::Cancelled && $wasCooking) {
                 $this->stock->giveBack($locked, $user);
             }
+
+            match ($status) {
+                OrderStatus::Completed => $this->loyalty->earn($locked),
+                OrderStatus::Cancelled => $this->loyalty->giveBack($locked),
+                default => null,
+            };
 
             OrdersChanged::dispatch();
 

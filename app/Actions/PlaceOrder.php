@@ -7,6 +7,8 @@ use App\Enums\OrderChannel;
 use App\Enums\OrderType;
 use App\Enums\PaymentMethod;
 use App\Events\OrdersChanged;
+use App\Models\Coupon;
+use App\Models\Customer;
 use App\Models\DeliveryZone;
 use App\Models\DiningTable;
 use App\Models\Order;
@@ -30,14 +32,15 @@ class PlaceOrder
         private readonly OrderPricing $pricing,
         private readonly OpeningSchedule $schedule,
         private readonly RestaurantSettings $settings,
+        private readonly ManageLoyalty $loyalty,
     ) {}
 
     /**
      * @param  string  $key  The cart's key. Submitting it again returns the first order.
-     * @param  array{type: OrderType, customer_name: string, customer_phone: string|null, delivery_zone_id: int|null, delivery_address: string|null, dining_table_id: int|null, slot: int|null, note: string|null, channel?: OrderChannel, discount?: int, discount_reason?: string|null}  $details
+     * @param  array{type: OrderType, customer_name: string, customer_phone: string|null, delivery_zone_id: int|null, delivery_address: string|null, dining_table_id: int|null, slot: int|null, note: string|null, channel?: OrderChannel, coupon?: string|null, discount?: int, discount_reason?: string|null, points?: int}  $details
      * @param  array<array-key, array{variant_id: int, add_on_ids: list<int>, quantity: int}>  $selections
      * @param  int  $shownTotal  The total the guest agreed to
-     * @param  User|null  $staff  Who enters the order at the counter or by phone. Only staff can give a discount.
+     * @param  User|null  $staff  Who enters the order at the counter or by phone. Only staff can give a discount or use a guest's points.
      *
      * @throws ValidationException
      */
@@ -79,7 +82,9 @@ class PlaceOrder
 
         try {
             return DB::transaction(function () use ($attributes, $lines, $details, $shownTotal, $staff): Order {
-                $discounts = $this->discounts($details, $attributes['subtotal'], $staff);
+                $customer = $this->customer($attributes['customer_name'], $attributes['customer_phone']);
+                $attributes['customer_id'] = $customer?->id;
+                $discounts = $this->discounts($details, $attributes['subtotal'], $customer, $staff);
                 $attributes['discount'] = array_sum(array_column($discounts, 'amount'));
                 $attributes['total'] = $attributes['subtotal'] + $attributes['delivery_fee'] - $attributes['discount'];
 
@@ -90,6 +95,10 @@ class PlaceOrder
                 $order = $this->store($attributes, $lines);
                 $order->discounts()->createMany($discounts);
 
+                if (($details['points'] ?? 0) > 0) {
+                    $this->loyalty->spend($order, $details['points']);
+                }
+
                 return $order;
             });
         } catch (UniqueConstraintViolationException) {
@@ -99,30 +108,83 @@ class PlaceOrder
     }
 
     /**
-     * @param  array<string, mixed>  $details
-     * @return list<array{kind: DiscountKind, label: string, amount: int, user_id: int|null, user_name: string|null}>
+     * Find or remember the guest. The name stays as it was first given, because anyone can type any number.
      */
-    private function discounts(array $details, int $subtotal, ?User $staff): array
+    private function customer(string $name, ?string $phone): ?Customer
     {
-        $amount = $details['discount'] ?? 0;
+        return $phone === null ? null : Customer::query()->createOrFirst(['phone_key' => Customer::phoneKey($phone)], ['name' => $name, 'phone' => $phone]);
+    }
 
-        if ($amount === 0) {
-            return [];
+    /**
+     * Work out every discount: the coupon first, then what staff give, then points. Together they never exceed the food.
+     *
+     * @param  array<string, mixed>  $details
+     * @return list<array{kind: DiscountKind, label: string, amount: int, coupon_id: int|null, user_id: int|null, user_name: string|null}>
+     */
+    private function discounts(array $details, int $subtotal, ?Customer $customer, ?User $staff): array
+    {
+        $discounts = [];
+        $left = $subtotal;
+        $add = function (DiscountKind $kind, string $label, int $amount, ?int $couponId = null) use (&$discounts, &$left, $staff): void {
+            if ($amount < 1) {
+                return;
+            }
+
+            $discounts[] = ['kind' => $kind, 'label' => $label, 'amount' => $amount, 'coupon_id' => $couponId, 'user_id' => $staff?->id, 'user_name' => $staff?->name];
+            $left -= $amount;
+        };
+
+        if (filled($details['coupon'] ?? null)) {
+            // Locked until the order is saved, so the last use cannot be taken twice.
+            $coupon = Coupon::query()->where('code', Coupon::normalize($details['coupon']))->lockForUpdate()->first();
+            $problem = $coupon === null ? Coupon::UNKNOWN : $coupon->problem($subtotal, $customer);
+
+            if ($coupon === null || $problem !== null) {
+                $this->refuse('coupon', (string) $problem);
+            }
+
+            if ($coupon->customer_limit !== null && $customer === null) {
+                $this->refuse('coupon', 'This code needs the phone number of the guest.');
+            }
+
+            $add(DiscountKind::Coupon, $coupon->code, $coupon->amountFor($subtotal), $coupon->id);
         }
 
-        if ($staff === null || $staff->cannot('approve-exceptions')) {
-            $this->refuse('discount', 'Only a manager or the owner can give a discount.');
+        $given = $details['discount'] ?? 0;
+
+        if ($given !== 0) {
+            if ($staff === null || $staff->cannot('approve-exceptions')) {
+                $this->refuse('discount', 'Only a manager or the owner can give a discount.');
+            }
+
+            if ($given < 0 || $given > $left) {
+                $this->refuse('discount', "The discount cannot be more than the food, {$this->settings->formatMoney($left)}.");
+            }
+
+            if (blank($details['discount_reason'] ?? null)) {
+                $this->refuse('discount_reason', 'Enter why the guest gets a discount.');
+            }
+
+            $add(DiscountKind::Staff, $details['discount_reason'], $given);
         }
 
-        if ($amount < 0 || $amount > $subtotal) {
-            $this->refuse('discount', "The discount cannot be more than the food, {$this->settings->formatMoney($subtotal)}.");
+        $points = $details['points'] ?? 0;
+
+        if ($points !== 0) {
+            $worth = $points * $this->settings->loyalty_point_value;
+
+            if ($staff === null || $customer === null || $worth < 1) {
+                $this->refuse('points', 'Points need the phone number of the guest, and only staff can use them.');
+            }
+
+            if ($worth > $left) {
+                $this->refuse('points', "These points are worth more than the food that is left to pay, {$this->settings->formatMoney($left)}.");
+            }
+
+            $add(DiscountKind::Loyalty, "{$points} points", $worth);
         }
 
-        if (blank($details['discount_reason'] ?? null)) {
-            $this->refuse('discount_reason', 'Enter why the guest gets a discount.');
-        }
-
-        return [['kind' => DiscountKind::Staff, 'label' => $details['discount_reason'], 'amount' => $amount, 'user_id' => $staff->id, 'user_name' => $staff->name]];
+        return $discounts;
     }
 
     /**

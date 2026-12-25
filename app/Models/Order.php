@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property PaymentMethod $payment_method
  * @property string $customer_name
  * @property string|null $customer_phone Only a guest at the counter may leave it out
+ * @property int|null $customer_id
  * @property OrderChannel $channel
  * @property int|null $placed_by_id Staff who entered the order
  * @property string|null $placed_by_name
@@ -53,7 +54,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'token_hash', 'type', 'payment_method', 'customer_name', 'customer_phone',
     'delivery_zone_id', 'delivery_zone_name', 'delivery_address', 'dining_table_id', 'dining_table_name',
     'scheduled_for', 'note', 'subtotal', 'delivery_fee', 'discount', 'total',
-    'channel', 'placed_by_id', 'placed_by_name',
+    'channel', 'placed_by_id', 'placed_by_name', 'customer_id',
 ])]
 class Order extends Model
 {
