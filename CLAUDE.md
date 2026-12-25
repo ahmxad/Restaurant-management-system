@@ -5,7 +5,6 @@ Modular Laravel monolith for a **fictional** restaurant (ANGAAR — Desi Grill H
 ## Workflow rules
 
 - Talk to the owner in **Roman Urdu**. Everything inside the repository is in **English**.
-- The owner knows Rails, React, Python and SQL but is new to PHP and Laravel. Explain Laravel ideas by comparing them with Rails.
 - Work on one `docs/PLAN.md` phase at a time. Stop after each phase, report, and wait for the owner's `next`.
 - Read `docs/PLAN.md`, this file and the relevant official docs (Boost `search-docs`) before coding. Do not trust memory for versions or APIs.
 - Commit small, coherent, passing changes on `main` with conventional prefixes. Never push, amend, squash, rebase or force.
