@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ExportReportController;
 use App\Http\Controllers\MenuItemController;
 use App\Http\Controllers\OrderAtTableController;
 use App\Http\Controllers\OrderPlacedController;
@@ -87,6 +88,13 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
         Route::livewire('attendance', 'pages::admin.attendance')->name('attendance');
     });
 
+    Route::middleware('can:view-finance')->group(function () {
+        Route::livewire('expenses', 'pages::admin.expenses')->name('expenses');
+        Route::livewire('reports', 'pages::admin.reports')->name('reports');
+        Route::get('reports/export', ExportReportController::class)->name('reports.export');
+    });
+
+    Route::livewire('till', 'pages::admin.till')->middleware('can:use-pos')->name('till');
     Route::livewire('pos', 'pages::admin.pos')->middleware('can:use-pos')->name('pos');
     Route::livewire('kitchen', 'pages::admin.kitchen')->middleware('can:work-kitchen')->name('kitchen');
     Route::livewire('settings', 'pages::admin.settings')->middleware('can:manage-settings')->name('settings');

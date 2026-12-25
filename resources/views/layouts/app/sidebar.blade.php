@@ -23,6 +23,11 @@
                             {{ __('New order') }}
                         </flux:sidebar.item>
                     @endcan
+                    @can('use-pos')
+                        <flux:sidebar.item icon="banknotes" :href="route('admin.till')" :current="request()->routeIs('admin.till')" wire:navigate>
+                            {{ __('Till') }}
+                        </flux:sidebar.item>
+                    @endcan
                     @can('work-kitchen')
                         <flux:sidebar.item icon="fire" :href="route('admin.kitchen')" :current="request()->routeIs('admin.kitchen')" wire:navigate>
                             {{ __('Kitchen') }}
@@ -70,8 +75,16 @@
                     </flux:sidebar.group>
                 @endcan
 
-                @canany(['view-customers', 'manage-coupons', 'manage-staff'])
+                @canany(['view-customers', 'manage-coupons', 'manage-staff', 'view-finance'])
                     <flux:sidebar.group :heading="__('Business')" class="mt-4 grid">
+                        @can('view-finance')
+                            <flux:sidebar.item icon="chart-bar" :href="route('admin.reports')" :current="request()->routeIs('admin.reports')" wire:navigate>
+                                {{ __('Reports') }}
+                            </flux:sidebar.item>
+                            <flux:sidebar.item icon="receipt-percent" :href="route('admin.expenses')" :current="request()->routeIs('admin.expenses')" wire:navigate>
+                                {{ __('Expenses') }}
+                            </flux:sidebar.item>
+                        @endcan
                         @can('view-customers')
                             <flux:sidebar.item icon="users" :href="route('admin.customers')" :current="request()->routeIs('admin.customers*')" wire:navigate>
                                 {{ __('Customers') }}

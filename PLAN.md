@@ -218,17 +218,19 @@ The original brief has a few forward dependencies. They are resolved like this:
 
 **Tests:** role matrix, deactivation, coupon conditions and limits, loyalty earning, spending and reversal.
 
-## [ ] Phase 12 — Financial records and reporting
+## [x] Phase 12 — Financial records and reporting
 
 **Scope:** expenses, payments and reports. This is operational reporting, not accounting or tax compliance.
 
 **Deliverables:** expenses and categories; payment and refund history; audited adjustments; cash sessions; sales, product, category, payment, delivery, inventory, purchase, expense and customer reports; date filters and CSV export.
 
 **Acceptance criteria**
-- [ ] Every figure comes from database records
-- [ ] Refunds, discounts, cancellations and tax are treated the same way in every report
-- [ ] Date ranges respect the restaurant timezone
-- [ ] Exports match the screen
+- [x] Every figure comes from database records
+- [x] Refunds, discounts, cancellations and tax are treated the same way in every report
+- [x] Date ranges respect the restaurant timezone
+- [x] Exports match the screen
+
+**Notes:** an order counts on the day it was placed unless it is cancelled; dishes are counted before discounts on the order; a refund counts on the day the money went back. No tax is worked out, because tax rules need the owner's decision. A refund lowers the sales, while a correction only undoes a wrong entry. Cash payments belong to the till that is open. Expenses are voided, never edited. The screen and the CSV file are made from the same `Report` object.
 
 **Tests:** aggregation with mixed orders, refunds and cancellations, timezone boundaries, export content, permissions.
 

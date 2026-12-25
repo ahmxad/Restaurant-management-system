@@ -2,8 +2,10 @@
 
 use App\Actions\ChangeOrderStatus;
 use App\Actions\RecordPayment;
+use App\Actions\ReturnPayment;
 use App\Concerns\NormalizesInput;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentKind;
 use App\Enums\Tender;
 use App\Models\Order;
 use App\Models\RestaurantSettings;
@@ -28,6 +30,16 @@ new class extends Component {
     public string $tender = 'cash';
 
     public string $amount = '';
+
+    public bool $showReturn = false;
+
+    public string $returnKind = 'refund';
+
+    public string $returnTender = 'cash';
+
+    public string $returnAmount = '';
+
+    public string $returnReason = '';
 
     public function boot(): void
     {
@@ -89,6 +101,33 @@ new class extends Component {
         $this->amount = $settings->moneyInput($this->order->load('payments')->due());
 
         Flux::toast(variant: 'success', text: "{$settings->formatMoney($payment->amount)} received.");
+    }
+
+    public function askReturn(RestaurantSettings $settings): void
+    {
+        $this->authorize('approve-exceptions');
+        $this->reset('returnKind', 'returnTender', 'returnReason');
+        $this->resetErrorBag();
+        $this->returnAmount = $settings->moneyInput($this->order->paid());
+        $this->showReturn = true;
+    }
+
+    public function returnMoney(ReturnPayment $returnPayment, RestaurantSettings $settings, #[CurrentUser] User $user): void
+    {
+        $this->authorize('approve-exceptions');
+        $data = $this->validate([
+            'returnKind' => ['required', Rule::in([PaymentKind::Refund->value, PaymentKind::Correction->value])],
+            'returnTender' => ['required', Rule::enum(Tender::class)],
+            'returnAmount' => ['required', 'regex:'.$settings->pricePattern()],
+            'returnReason' => ['required', 'string', 'max:250'],
+        ], ['returnAmount.*' => 'Enter an amount such as 1250.', 'returnReason.required' => 'Enter the reason.']);
+
+        $kind = PaymentKind::from($data['returnKind']);
+        $payment = $returnPayment->handle($this->order, $kind, Tender::from($data['returnTender']), $settings->parseMoney($data['returnAmount']), $data['returnReason'], $user);
+        $this->amount = $settings->moneyInput($this->order->load('payments')->due());
+
+        $this->showReturn = false;
+        Flux::toast(variant: 'success', text: "{$kind->label()} of {$settings->formatMoney($payment->amount)} saved.");
     }
 
     public function rendering(View $view): void
@@ -198,7 +237,19 @@ new class extends Component {
                         <flux:button type="submit">Record payment</flux:button>
                     </form>
                 @else
-                    <flux:text class="mt-3 text-base">{{ $order->status === OrderStatus::Cancelled ? 'Nothing to pay, because the order is cancelled.' : 'Paid in full.' }}</flux:text>
+                    <flux:text class="mt-3 text-base">{{ match (true) {
+                        $order->status === OrderStatus::Cancelled => 'Nothing to pay, because the order is cancelled.',
+                        $order->refunded() > 0 => 'Nothing left to pay.',
+                        default => 'Paid in full.',
+                    } }}</flux:text>
+                @endif
+                @if ($order->paid() > 0)
+                    @if ($order->status === OrderStatus::Cancelled)
+                        <p class="mt-3 font-semibold text-red-600 dark:text-red-400">{{ $restaurant->formatMoney($order->paid()) }} still has to go back to the guest.</p>
+                    @endif
+                    @can('approve-exceptions')
+                        <flux:button variant="ghost" class="mt-3" wire:click="askReturn">Refund or correct</flux:button>
+                    @endcan
                 @endif
             </flux:card>
 
@@ -230,6 +281,27 @@ new class extends Component {
             </flux:card>
         </div>
     </div>
+
+    <flux:modal wire:model.live="showReturn" class="w-full md:w-lg">
+        @if ($showReturn)
+            <form wire:submit="returnMoney" class="grid gap-6">
+                <flux:heading size="lg">Refund or correct a payment</flux:heading>
+                <flux:radio.group wire:model="returnKind" label="What happened?">
+                    <flux:radio value="refund" label="The guest gets money back" />
+                    <flux:radio value="correction" label="The payment was entered wrong" description="The guest owes the amount again, so you can enter it right." />
+                </flux:radio.group>
+                <flux:radio.group wire:model="returnTender" label="Cash or card">
+                    @foreach (Tender::cases() as $option)
+                        <flux:radio value="{{ $option->value }}" label="{{ $option->label() }}" />
+                    @endforeach
+                </flux:radio.group>
+                <flux:input wire:model="returnAmount" label="Amount ({{ $restaurant->currency_symbol }})" inputmode="decimal" autocomplete="off" required />
+                <flux:input wire:model="returnReason" label="Reason" maxlength="250" required />
+                <flux:error name="return" />
+                <flux:button type="submit" variant="danger">Save</flux:button>
+            </form>
+        @endif
+    </flux:modal>
 
     <flux:modal wire:model.live="showCancel" class="w-full md:w-lg">
         @if ($showCancel)

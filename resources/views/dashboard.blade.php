@@ -9,6 +9,7 @@
         <div class="grid max-w-4xl gap-4 sm:grid-cols-2">
             @foreach ([
                 ['use-pos', 'admin.pos', 'New order', 'Take an order at the counter or by phone.'],
+                ['use-pos', 'admin.till', 'Till', 'Open it, count it, and record cash in or out.'],
                 ['work-kitchen', 'admin.kitchen', 'Kitchen', 'What to cook now, on a screen for the kitchen.'],
                 ['manage-orders', 'admin.orders', 'Orders', 'What guests ordered, and how far each order is.'],
                 ['manage-deliveries', 'admin.dispatch', 'Deliveries', 'Give orders to riders and see what is on the road.'],
@@ -16,6 +17,7 @@
                 ['manage-inventory', 'admin.ingredients', 'Ingredients', 'What is in stock, and what is running low.'],
                 ['manage-floor', 'admin.tables', 'Tables', 'Which tables are free, and the codes guests scan.'],
                 ['manage-floor', 'admin.reservations', 'Reservations', 'Requests to answer and guests to expect.'],
+                ['view-finance', 'admin.reports', 'Reports', 'Sales, stock, deliveries and money for any period.'],
                 ['view-customers', 'admin.customers', 'Customers', 'Who ordered, how often, and their points.'],
                 ['manage-staff', 'admin.staff', 'Staff', 'Who can sign in, and who is at work.'],
                 ['manage-content', 'admin.dishes', 'Dishes', 'Prices, sizes, photos and what is sold out.'],

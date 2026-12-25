@@ -80,6 +80,9 @@ class AppServiceProvider extends ServiceProvider
         // Discount codes.
         Gate::define('manage-coupons', $this->allow(Role::Owner, Role::Manager));
 
+        // Expenses and reports.
+        Gate::define('view-finance', $this->allow(Role::Owner, Role::Manager));
+
         // Staff accounts and attendance.
         Gate::define('manage-staff', $this->allow(Role::Owner));
 

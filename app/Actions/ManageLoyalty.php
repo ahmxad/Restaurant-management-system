@@ -62,6 +62,30 @@ class ManageLoyalty
     }
 
     /**
+     * Take back the points of money that was refunded. Points that the guest has used already are not chased.
+     */
+    public function reverse(Order $order): void
+    {
+        $earned = (int) LoyaltyEntry::query()->where('order_id', $order->id)->where('kind', LoyaltyEntryKind::Earned)->sum('points');
+
+        if ($earned === 0) {
+            return;
+        }
+
+        DB::transaction(function () use ($order, $earned): void {
+            $customer = Customer::query()->lockForUpdate()->findOrFail($order->customer_id);
+            $food = $order->subtotal - $order->discount;
+            $keeps = intdiv($earned * max(0, $food - $order->load('payments')->refunded()), $food);
+            $taken = -(int) $customer->loyaltyEntries()->where('order_id', $order->id)->where('kind', LoyaltyEntryKind::Reversed)->sum('points');
+            $points = min($earned - $keeps - $taken, $customer->points());
+
+            if ($points > 0) {
+                $this->take($customer, LoyaltyEntryKind::Reversed, $points, $order);
+            }
+        });
+    }
+
+    /**
      * Remove the points whose time is over.
      *
      * @return int How many entries expired

@@ -21,10 +21,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $reason
  * @property int|null $user_id
  * @property string $user_name
+ * @property int|null $cash_session_id
  * @property CarbonImmutable $created_at
  * @property-read Order $order
  */
-#[Fillable(['order_id', 'kind', 'tender', 'amount', 'received', 'reason', 'user_id', 'user_name'])]
+#[Fillable(['order_id', 'kind', 'tender', 'amount', 'received', 'reason', 'user_id', 'user_name', 'cash_session_id'])]
 class Payment extends Model
 {
     public const null UPDATED_AT = null;
@@ -38,11 +39,21 @@ class Payment extends Model
     }
 
     /**
-     * Get the amount as it changes the till: a refund is negative.
+     * Get the amount as it changes the money of the restaurant: only a payment adds to it.
      */
     public function signedAmount(): int
     {
-        return $this->kind === PaymentKind::Refund ? -$this->amount : $this->amount;
+        return $this->kind === PaymentKind::Payment ? $this->amount : -$this->amount;
+    }
+
+    /**
+     * The same rule for sums in the database.
+     *
+     * @return literal-string
+     */
+    public static function signedSql(): string
+    {
+        return "CASE WHEN payments.kind = 'payment' THEN payments.amount ELSE -payments.amount END";
     }
 
     /**

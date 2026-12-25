@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentKind;
 use App\Enums\Tender;
+use App\Models\CashSession;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\RestaurantSettings;
@@ -49,6 +50,7 @@ class RecordPayment
                 'received' => $tender === Tender::Cash ? $received : null,
                 'user_id' => $user->id,
                 'user_name' => $user->name,
+                'cash_session_id' => $tender === Tender::Cash ? CashSession::query()->open()->sharedLock()->value('id') : null,
             ]);
         });
     }

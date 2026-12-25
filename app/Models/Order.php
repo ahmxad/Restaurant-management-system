@@ -5,7 +5,9 @@ namespace App\Models;
 use App\Enums\OrderChannel;
 use App\Enums\OrderStatus;
 use App\Enums\OrderType;
+use App\Enums\PaymentKind;
 use App\Enums\PaymentMethod;
+use App\Enums\Tender;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Database\Factories\OrderFactory;
@@ -99,19 +101,29 @@ class Order extends Model
     }
 
     /**
-     * Get the money kept for this order: payments less refunds.
+     * Get the money kept for this order: payments less corrections and refunds.
      */
-    public function paid(): int
+    public function paid(?Tender $tender = null): int
     {
-        return (int) $this->loadMissing('payments')->payments->sum(fn (Payment $payment) => $payment->signedAmount());
+        return (int) $this->loadMissing('payments')->payments
+            ->filter(fn (Payment $payment) => $tender === null || $payment->tender === $tender)
+            ->sum(fn (Payment $payment) => $payment->signedAmount());
     }
 
     /**
-     * Get what the guest still has to pay. A cancelled order is owed nothing.
+     * Get the money that was given back to the guest.
+     */
+    public function refunded(): int
+    {
+        return (int) $this->loadMissing('payments')->payments->where('kind', PaymentKind::Refund)->sum('amount');
+    }
+
+    /**
+     * Get what the guest still has to pay. A refund does not make them owe it again, and a cancelled order is owed nothing.
      */
     public function due(): int
     {
-        return $this->status === OrderStatus::Cancelled ? 0 : max(0, $this->total - $this->paid());
+        return $this->status === OrderStatus::Cancelled ? 0 : max(0, $this->total - $this->paid() - $this->refunded());
     }
 
     /**

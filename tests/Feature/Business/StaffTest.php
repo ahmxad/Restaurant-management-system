@@ -30,7 +30,7 @@ test('only the owner manages staff', function () {
 });
 
 test('every role can do exactly its own work', function () {
-    $all = ['manage-content', 'manage-orders', 'use-pos', 'approve-exceptions', 'manage-floor', 'manage-deliveries', 'work-kitchen', 'manage-inventory', 'view-customers', 'manage-coupons'];
+    $all = ['manage-content', 'manage-orders', 'use-pos', 'approve-exceptions', 'manage-floor', 'manage-deliveries', 'work-kitchen', 'manage-inventory', 'view-customers', 'manage-coupons', 'view-finance'];
     $expected = [
         'owner' => [...$all, 'manage-staff', 'manage-settings'],
         'manager' => $all,
