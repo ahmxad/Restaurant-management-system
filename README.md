@@ -6,9 +6,11 @@ A restaurant operating platform with a public ordering website, built as a modul
 
 > **Fictional business.** ANGAAR does not exist. This is a portfolio demonstration, and all business and customer data is sample data.
 
+**Preview:** [ahmxad.github.io/Restaurant-management-system](https://ahmxad.github.io/Restaurant-management-system/) shows the website and a [tour of the staff screens](https://ahmxad.github.io/Restaurant-management-system/project/). GitHub Pages has no server, so ordering, booking and signing in only work in a local installation.
+
 ## Status
 
-All planned phases are built. See [PLAN.md](PLAN.md) for the notes of each phase and [Known limitations](#known-limitations) for what the application does not do.
+All planned phases are built. See [docs/PLAN.md](docs/PLAN.md) for the notes of each phase and [Known limitations](#known-limitations) for what the application does not do.
 
 ## Features
 
@@ -38,15 +40,15 @@ Real screens with sample data. The photos are credited in [docs/IMAGE_CREDITS.md
 
 | Website | Menu |
 | --- | --- |
-| ![Home page with grilled kebabs over coals](docs/screenshots/home.jpg) | ![Menu with categories and search](docs/screenshots/menu.jpg) |
+| ![Home page with grilled kebabs over coals](public/images/project/home.webp) | ![Menu with categories and search](public/images/project/menu.webp) |
 
 | Point of sale | Kitchen board |
 | --- | --- |
-| ![Point of sale with dishes and the current order](docs/screenshots/pos.jpg) | ![Kitchen board with new, cooking and ready orders](docs/screenshots/kitchen.jpg) |
+| ![Point of sale with dishes and the current order](public/images/project/pos.webp) | ![Kitchen board with new, cooking and ready orders](public/images/project/kitchen.webp) |
 
 | Tables | Reports |
 | --- | --- |
-| ![Tables that are free or taken](docs/screenshots/tables.jpg) | ![Sales by day for a chosen period](docs/screenshots/reports.jpg) |
+| ![Tables that are free or taken](public/images/project/tables.webp) | ![Sales by day for a chosen period](public/images/project/reports.webp) |
 
 ## Technology
 
@@ -198,6 +200,10 @@ php artisan boost:install --guidelines --skills --mcp --no-interaction
 
 Tests use the separate `angaar_test` database and rebuild its tables.
 
+## The preview on GitHub Pages
+
+`php artisan site:export <directory>` saves the public pages as plain files. [pages.yml](.github/workflows/pages.yml) runs it with the sample data and publishes the result on every push to `main`. The menu's search and filters run in the browser there. The rest of the application needs a PHP host with PostgreSQL.
+
 ## Known limitations
 
 - Payment is by cash or a separate card machine. There is no online payment.
@@ -218,7 +224,7 @@ Tests use the separate `angaar_test` database and rebuild its tables.
 
 ## Documentation
 
-- [PLAN.md](PLAN.md): roadmap and acceptance criteria
+- [docs/PLAN.md](docs/PLAN.md): roadmap and acceptance criteria
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): design and decisions
 - [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md): photo sources and license
 - [docs/LEARNING.md](docs/LEARNING.md): Laravel concepts for Rails developers

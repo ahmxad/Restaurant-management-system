@@ -6,12 +6,13 @@ Modular Laravel monolith for a **fictional** restaurant (ANGAAR — Desi Grill H
 
 - Talk to the owner in **Roman Urdu**. Everything inside the repository is in **English**.
 - The owner knows Rails, React, Python and SQL but is new to PHP and Laravel. Explain Laravel ideas by comparing them with Rails.
-- Work on one `PLAN.md` phase at a time. Stop after each phase, report, and wait for the owner's `next`.
-- Read `PLAN.md`, this file and the relevant official docs (Boost `search-docs`) before coding. Do not trust memory for versions or APIs.
+- Work on one `docs/PLAN.md` phase at a time. Stop after each phase, report, and wait for the owner's `next`.
+- Read `docs/PLAN.md`, this file and the relevant official docs (Boost `search-docs`) before coding. Do not trust memory for versions or APIs.
 - Commit small, coherent, passing changes on `main` with conventional prefixes. Never push, amend, squash, rebase or force.
-- Ask before adding any dependency that is not already installed or named in `PLAN.md`.
+- Ask before adding any dependency that is not already installed or named in `docs/PLAN.md`.
 - Ask before destructive operations, paid services, real payment gateways or tax/legal assumptions.
 - Never modify `LICENSE`.
+- A push to `main` publishes the public pages on GitHub Pages, so only the owner decides when to push.
 
 ## Stack
 
@@ -29,6 +30,7 @@ PHP 8.5, Laravel 13, Livewire 4, Flux UI (free edition only), Blade, Tailwind CS
 | Static analysis | `composer types:check` |
 | Style, types and tests together | `composer test` |
 | Production assets | `npm run build` |
+| Save the public pages as files | `php artisan site:export <directory>` |
 | Regenerate Boost files | `php artisan boost:install --guidelines --skills --mcp --no-interaction` |
 
 ## Architecture and conventions
@@ -60,7 +62,7 @@ PHP 8.5, Laravel 13, Livewire 4, Flux UI (free edition only), Blade, Tailwind CS
 
 ## Documentation
 
-- `PLAN.md`: phases, acceptance criteria and progress. Update it after every phase.
+- `docs/PLAN.md`: phases, acceptance criteria and progress. Update it after every phase.
 - `docs/ARCHITECTURE.md`: what is built and the agreed design. Keep it in step with the code.
 - `docs/IMAGE_CREDITS.md`: photo sources. Check the license and add a row before using an image.
 - `docs/LEARNING.md`: Laravel concepts explained for a Rails developer. Add each new concept when it is first used.

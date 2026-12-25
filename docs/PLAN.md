@@ -249,3 +249,11 @@ The original brief has a few forward dependencies. They are resolved like this:
 **Notes:** checked in a real Chromium browser with a week of sample trade: ten workflows from table code to report, every staff page as the owner and the rider, and the public pages with a sample of dishes, at 1280 and 390 pixels, with axe for WCAG 2.1 A and AA. Fixed: one overflow, badge and label contrast, and button names. One finding stays: three wide tables without links scroll by keyboard only where the browser makes scroll areas focusable, as Chrome and Firefox do. No page repeats a query per row. Not checked: a screen reader, Safari, a real tablet or printer.
 
 **Tests:** complete suite plus an end-to-end walkthrough per role.
+
+## [x] After the plan: preview on GitHub Pages
+
+**Goal:** a free public link for a portfolio, without a server.
+
+**Notes:** the public pages are exported as files and published by GitHub Actions. A project page shows the staff screens. Unused files of the starter kit were removed, and this plan moved to `docs`. Ordering, booking and staff screens are not part of the preview.
+
+**Tests:** the export has every page, working links and nothing that needs a server.

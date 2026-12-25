@@ -255,3 +255,7 @@ A unique index compares for equality. PostgreSQL's exclusion constraint compares
 ## Streamed downloads
 
 `response()->streamDownload(...)` sends the CSV while it is written, like `send_data` with an enumerator.
+
+## Calling the application from a command
+
+`site:export` passes `Request::create('/menu')` to the HTTP kernel and saves the answer, like `ActionDispatch::Integration::Session` in a Rake task. One process then answers many requests, so state that normally ends with a request must be cleared by hand. The command calls `forgetScopedInstances()` and `Livewire::flushState()` before each page.

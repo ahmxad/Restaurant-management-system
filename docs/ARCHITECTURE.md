@@ -108,6 +108,7 @@ Listeners, jobs and notifications go in Laravel's default folders when first nee
 | `/table/{token}` | Opens the menu for the table whose code was scanned; rate limited |
 | `/track/{token}` | Order tracking for anyone with the link; rate limited |
 | `/about`, `/gallery`, `/contact`, `/questions`, `/privacy`, `/terms` | Public information pages |
+| `/project` | What the whole system does, with screenshots |
 | `/design-system` | Developer reference; returns 404 in production |
 | `/login`, password reset, two-factor and passkey routes | Guests, through Fortify |
 | `/dashboard` | Signed in with a verified email |
@@ -309,4 +310,5 @@ Payments are separate from the order status, because a guest may pay before or a
 | Stock never blocks an order | A missing count must not stop the kitchen |
 | Points are used by staff only | A typed phone number proves nothing |
 | No tax calculation | Tax rules are a legal decision that needs the owner |
+| The Pages preview is exported from the real views | One set of templates. `app.static_site` leaves out what needs the server or would go stale |
 | CI runs a PostgreSQL service | Matches local tests |
