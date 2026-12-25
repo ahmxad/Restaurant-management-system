@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Services\ImageStore;
 use Database\Factories\RestaurantSettingsFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * The single row of business details. Resolve it from the container to reuse one query per request.
@@ -23,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property string $currency_symbol
  * @property int $currency_decimals
  * @property string $timezone
+ * @property string|null $logo_path
  * @property string|null $dine_in_note
  * @property string|null $pickup_note
  * @property string|null $delivery_note
@@ -32,7 +35,7 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'name', 'tagline', 'description', 'address_line', 'city', 'phone', 'email',
     'currency', 'currency_symbol', 'currency_decimals', 'timezone',
-    'dine_in_note', 'pickup_note', 'delivery_note',
+    'logo_path', 'dine_in_note', 'pickup_note', 'delivery_note',
 ])]
 class RestaurantSettings extends Model
 {
@@ -69,6 +72,46 @@ class RestaurantSettings extends Model
     public function phoneUri(): string
     {
         return 'tel:'.preg_replace('/[^\d+]/', '', (string) $this->phone);
+    }
+
+    /**
+     * Get the uploaded logo at a small size, or nothing when the brand mark should be used.
+     */
+    public function logoUrl(): ?string
+    {
+        return $this->logo_path ? Storage::disk('public')->url(ImageStore::thumbnail($this->logo_path)) : null;
+    }
+
+    /**
+     * Get the pattern for a price typed in whole currency units, such as "1250.50".
+     */
+    public function pricePattern(): string
+    {
+        return $this->currency_decimals > 0
+            ? "/^\d{1,7}(\.\d{1,{$this->currency_decimals}})?$/D"
+            : '/^\d{1,7}$/D';
+    }
+
+    /**
+     * Convert a typed price that matches the pattern to the smallest currency unit, without floats.
+     */
+    public function parseMoney(string $price): int
+    {
+        [$whole, $fraction] = [...explode('.', $price), ''];
+
+        return (int) ($whole.str_pad($fraction, $this->currency_decimals, '0'));
+    }
+
+    /**
+     * Write an amount the way it is typed in a price field.
+     */
+    public function moneyInput(int $amount): string
+    {
+        $unit = 10 ** $this->currency_decimals;
+        $fraction = $amount % $unit;
+
+        return intdiv($amount, $unit)
+            .($fraction > 0 ? '.'.str_pad((string) $fraction, $this->currency_decimals, '0', STR_PAD_LEFT) : '');
     }
 
     /**

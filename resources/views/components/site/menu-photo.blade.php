@@ -1,9 +1,9 @@
-@props(['item', 'alt' => '', 'eager' => false])
+@props(['item', 'alt' => '', 'eager' => false, 'thumbnail' => false])
 
 {{-- A menu photo, or the brand mark when the dish or category has none. The alt text is empty where the name stands beside it. --}}
 @if ($item->imageUrl())
     <img
-        src="{{ $item->imageUrl() }}"
+        src="{{ $thumbnail ? $item->thumbnailUrl() : $item->imageUrl() }}"
         alt="{{ $alt }}"
         @if ($eager) fetchpriority="high" @else loading="lazy" @endif
         decoding="async"

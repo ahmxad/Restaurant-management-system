@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\HasPublicImage;
+use App\Concerns\HasSlug;
 use App\Enums\Allergen;
 use App\Enums\DietaryLabel;
 use App\Enums\ItemAvailability;
@@ -48,7 +49,7 @@ use Illuminate\Support\Collection;
 class MenuItem extends Model
 {
     /** @use HasFactory<MenuItemFactory> */
-    use HasFactory, HasPublicImage;
+    use HasFactory, HasPublicImage, HasSlug;
 
     protected $attributes = [
         'dietary_labels' => '[]',

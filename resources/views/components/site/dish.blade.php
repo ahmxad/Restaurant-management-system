@@ -20,7 +20,7 @@
 @else
     <article {{ $attributes->class('group relative grid grid-cols-[6rem_1fr] items-start gap-x-5 sm:grid-cols-[9rem_1fr] sm:gap-x-7') }}>
         <div class="aspect-square overflow-hidden rounded-lg">
-            <x-site.menu-photo :$item class="size-full transition duration-500 ease-settle group-hover:scale-[1.03]" />
+            <x-site.menu-photo :$item thumbnail class="size-full transition duration-500 ease-settle group-hover:scale-[1.03]" />
         </div>
         <div>
             <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">

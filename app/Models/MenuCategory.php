@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\HasPublicImage;
+use App\Concerns\HasSlug;
 use Database\Factories\MenuCategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -25,7 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class MenuCategory extends Model
 {
     /** @use HasFactory<MenuCategoryFactory> */
-    use HasFactory, HasPublicImage;
+    use HasFactory, HasPublicImage, HasSlug;
 
     /**
      * @return HasMany<MenuItem, $this>

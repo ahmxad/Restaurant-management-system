@@ -57,3 +57,24 @@ test('money is formatted from the smallest unit with the configured currency', f
     'negative' => [-50, 2, '-Rs 0.50'],
     'zero' => [0, 2, 'Rs 0'],
 ]);
+
+test('a typed price converts to the smallest unit and back', function (string $typed, int $decimals, int $amount, string $shown) {
+    $settings = RestaurantSettings::factory()->make(['currency_decimals' => $decimals]);
+
+    expect($typed)->toMatch($settings->pricePattern())
+        ->and($settings->parseMoney($typed))->toBe($amount)
+        ->and($settings->moneyInput($amount))->toBe($shown);
+})->with([
+    'whole' => ['1250', 2, 125000, '1250'],
+    'one decimal' => ['1250.5', 2, 125050, '1250.50'],
+    'a value floats get wrong' => ['1.15', 2, 115, '1.15'],
+    'leading zero in the fraction' => ['0.05', 2, 5, '0.05'],
+    'no decimals' => ['1250', 0, 1250, '1250'],
+    'three decimals' => ['2.5', 3, 2500, '2.500'],
+]);
+
+test('a price that is not a plain positive number is refused', function (string $typed, int $decimals) {
+    expect($typed)->not->toMatch(RestaurantSettings::factory()->make(['currency_decimals' => $decimals])->pricePattern());
+})->with([
+    ['-5', 2], ['1,250', 2], ['1.255', 2], ['1e3', 2], ['.5', 2], ['5.', 2], ['12345678', 2], ["5\n", 2], ['5.0', 0],
+]);
