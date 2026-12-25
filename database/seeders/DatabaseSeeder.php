@@ -15,7 +15,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(RestaurantSettingsSeeder::class);
+        $this->call([
+            RestaurantSettingsSeeder::class,
+            OpeningHoursSeeder::class,
+            MenuSeeder::class,
+            FaqSeeder::class,
+        ]);
 
         // The factory password is public knowledge, so this account must stay local.
         if (app()->isLocal() && User::query()->where('email', 'test@example.com')->doesntExist()) {
